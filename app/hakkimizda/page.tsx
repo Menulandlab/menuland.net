@@ -72,8 +72,8 @@ export default function AboutPage() {
             <li><strong>İşletme bilgileri:</strong> Ad, adres, telefon ve çalışma saatleri işletmenin kendisinden, işletmenin kendi web sitesinden ya da sosyal medya hesabından alınır. Zincir işletmelerin şube bilgileri markanın kendi web sitesinden alınır.</li>
             <li><strong>Menüler ve fiyatlar:</strong> Menüsü Menuland&apos;de olan işletmelerde menüyü ve fiyatları işletmenin kendisi girer ve günceller. Menüsü başka bir sitede olan işletmelerde o sayfaya bağlantı verilir; o sayfanın içeriğinden ilgili işletme sorumludur.</li>
             <li><strong>Yorumlar:</strong> Yorumları Menuland uygulamasının kullanıcıları yazar.</li>
-            <li><strong>Rehber ve blog yazıları:</strong> Menuland ekibi tarafından hazırlanır.</li>
-            <li><strong>Reklamlar:</strong> Sitedeki Google reklamları &quot;Reklam&quot; etiketiyle gösterilir ve yalnızca reklam çerezlerine onay veren ziyaretçilere çıkar. Ayrıntılar <Link href="/gizlilik-politikasi" className="text-[#FF4D00] font-semibold underline">Gizlilik Politikası</Link>&apos;ndadır.</li>
+            <li><strong>Rehber ve blog yazıları:</strong> Menuland ekibi hazırlar. Gündem yazıları yapay zekâ desteğiyle, yazıda belirtilen kaynaklardan derlenir.</li>
+            <li><strong>Reklamlar:</strong> Sitedeki reklamlar Yandex Reklam Ağı&apos;ndan gelir, &quot;Reklam&quot; etiketiyle gösterilir ve yalnızca reklam çerezlerine onay veren ziyaretçilere çıkar. Ayrıntılar <Link href="/gizlilik-politikasi" className="text-[#FF4D00] font-semibold underline">Gizlilik Politikası</Link>&apos;ndadır.</li>
           </ul>
         </section>
 

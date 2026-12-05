@@ -79,30 +79,45 @@ export function sayfadaOlanlar(business: Record<string, unknown> | null | undefi
   };
 }
 
-/** "Menü, Telefon ve Yol Tarifi" gibi; liste boşsa boş metin. */
+/** "Telefon ve Yol Tarifi" gibi; liste boşsa boş metin. */
 function liste(parcalar: string[]): string {
   if (parcalar.length <= 1) return parcalar.join('');
   return `${parcalar.slice(0, -1).join(', ')} ve ${parcalar[parcalar.length - 1]}`;
 }
 
-/**
- * Google başlığı. Menuland menüsü varsa "X Menü ve Fiyatları · İlçe, İl"; yoksa sayfada olanlar:
- * "X · İlçe, İl: Menü, Telefon ve Yol Tarifi". En değerli bilgi önde, çünkü Google uzun başlığı keser.
- */
-export function isletmeBasligi(ad: string, yer: string, o: SayfadaOlanlar): string {
-  if (o.menuVar) return `${ad} Menü ve Fiyatları${yer ? ` · ${yer}` : ''}`;
-  const neler = [
-    o.disMenuVar ? 'Menü' : null,
-    o.telefon ? 'Telefon' : null,
-    o.adres ? 'Adres' : o.konum ? 'Yol Tarifi' : null,
-  ].filter(Boolean) as string[];
-  return `${ad}${yer ? ` · ${yer}` : ''}${neler.length ? `: ${liste(neler)}` : ''}`;
+/** Adın sonundaki şube etiketi: "Burger King (Kadıköy)", "Espressolab (Türsan Dinlenme Tesisleri (İstanbul Yönü))". */
+const SUBE_ETIKETI = /^(.*?\S)\s*(\((?:[^()]|\([^()]*\))*\))$/;
+
+/** Sözcüğü adın arkasına, ad parantezli bir şube etiketiyle bitiyorsa etiketin önüne koyar: "Burger King Menü (Kadıköy)". */
+function adaEkle(ad: string, sozcuk: string): string {
+  const parca = SUBE_ETIKETI.exec(ad.trim());
+  return parca ? `${parca[1]} ${sozcuk} ${parca[2]}` : `${ad} ${sozcuk}`;
 }
 
-/** Google açıklaması: "X (İlçe, İl): Kahvaltı, Pizza. Menüsü, telefon numarası ve yol tarifi Menuland'de." */
+/**
+ * Google başlığı. "Menü" sözcüğü işletme adının hemen arkasında durur (6.12.2026), çünkü menü aramaları "<ad> menü"
+ * biçiminde yapılıyor ve Google başlığın iki noktadan sonraki kısmını atabiliyor: "Çakallı Taşhan Restoran · Kavak,
+ * Samsun: Menü, Telefon ve Adres" Google'da "Çakallı Taşhan Restoran · Kavak, Samsun - Menuland" diye çıktı.
+ * Adların çoğu parantezli şube etiketiyle bittiği için sözcük etiketin önüne girer; uzun adda Google'ın kesmesinden de korunur.
+ * - Menuland menüsü: "X Menü ve Fiyatları · İlçe, İl"
+ * - İşletmenin kendi menü bağlantısı: "X Menü · İlçe, İl" (bağlantıdaki menüde fiyat olduğu bilinmediği için fiyat sözü yok)
+ * - Menü yok: "X · İlçe, İl: Telefon ve Adres" (menü sözü verilmez)
+ */
+export function isletmeBasligi(ad: string, yer: string, o: SayfadaOlanlar): string {
+  const yerEki = yer ? ` · ${yer}` : '';
+  if (o.menuVar) return `${adaEkle(ad, 'Menü ve Fiyatları')}${yerEki}`;
+  if (o.disMenuVar) return `${adaEkle(ad, 'Menü')}${yerEki}`;
+  const neler = [o.telefon ? 'Telefon' : null, o.adres ? 'Adres' : o.konum ? 'Yol Tarifi' : null].filter(Boolean) as string[];
+  return `${ad}${yerEki}${neler.length ? `: ${liste(neler)}` : ''}`;
+}
+
+/**
+ * Google açıklaması: "X (İlçe, İl): Kahvaltı, Pizza. Menü bağlantısı, telefon numarası ve yol tarifi Menuland'de."
+ * Menüsü başka sitede olan işletmede "menüsü Menuland'de" yazılmaz (6.12.2026); Menuland'de olan, menünün bağlantısıdır.
+ */
 export function isletmeAciklamasi(ad: string, yer: string, kategoriler: string, o: SayfadaOlanlar): string {
   const sunulanlar = [
-    o.menuVar ? 'güncel menüsü ve fiyatları' : o.disMenuVar ? 'menüsü' : null,
+    o.menuVar ? 'güncel menüsü ve fiyatları' : o.disMenuVar ? 'menü bağlantısı' : null,
     o.telefon ? 'telefon numarası' : null,
     o.adres ? 'adresi' : null,
     o.konum ? 'yol tarifi' : null,

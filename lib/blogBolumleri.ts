@@ -91,6 +91,23 @@ export function isoGun(tarih?: string): string | undefined {
   return p ? `${p.yil}-${String(p.ay).padStart(2, '0')}-${String(p.gun).padStart(2, '0')}` : undefined;
 }
 
+/**
+ * Arama motorları ve site haritası için yayın zamanı: "2026-12-05 20:44:03" → "2026-12-05T20:44:03+03:00".
+ *
+ * API zamanı Türkiye saatiyle ve saat dilimi yazmadan verir (6.12.2026'da 20.43 çalışmasında yayınlanan yazı
+ * "20:44:03" taşıyor). Önceden bu metin olduğu gibi JSON-LD'ye yazılıyordu (ISO 8601 değil) ve site haritasında
+ * Vercel'in UTC saatine göre okunup üç saat ileri kayıyordu. Saat dilimi yazan değer olduğu gibi kalır; yalnızca
+ * tarih varsa yalnızca tarih döner.
+ */
+export function isoZaman(tarih?: string): string | undefined {
+  const metin = (tarih || '').trim();
+  if (!metin) return undefined;
+  if (/^\d{4}-\d{2}-\d{2}T.*(Z|[+-]\d{2}:?\d{2})$/.test(metin)) return metin;
+  const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(metin);
+  if (m) return `${m[1]}T${m[2]}:${m[3]}:${m[4] || '00'}+03:00`;
+  return isoGun(metin);
+}
+
 /** Yazıları yayın ayına göre gruplar ("Aralık 2026"); sıra korunur, tarihi okunamayan yazılar en sona gider. */
 export function aylaraGore<T extends { date: string }>(yazilar: T[]): Array<{ anahtar: string; baslik: string; yazilar: T[] }> {
   const gruplar = new Map<string, { anahtar: string; baslik: string; yazilar: T[] }>();

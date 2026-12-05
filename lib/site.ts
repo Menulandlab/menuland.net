@@ -25,6 +25,8 @@ export const DEFAULT_OG_IMAGE = {
 export const APP_STORE_URL = 'https://apps.apple.com/tr/app/menuland/id6618147785?l=tr';
 export const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.mycompany.menuland';
 export const KURUMSAL_URL = 'https://kurumsal.menuland.net';
+/** Menuland'in onaylı Instagram hesabı (@menulandapp). */
+export const INSTAGRAM_URL = 'https://www.instagram.com/menulandapp/';
 
 /** JSON-LD'yi <script> içine güvenle yazar: "<" karakteri kaçırılır (Next.js JSON-LD kılavuzundaki öneri). */
 export function jsonLd(veri: unknown): string {

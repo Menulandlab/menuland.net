@@ -5,6 +5,7 @@ import { getBusinessUrl, getCategoryUrl } from '@/lib/utils';
 import { tumBlogYazilari } from '@/src/api/blogService';
 import { getAllDocsArticles } from '@/src/data/docs-data';
 import { SITE_URL } from '@/lib/site';
+import { isoZaman } from '@/lib/blogBolumleri';
 import { acikSehirVerileri, tumSehirler, yerVerisi, EN_AZ_YER } from '@/lib/sehirSayfalari';
 
 type Siklik = MetadataRoute.Sitemap[number]['changeFrequency'];
@@ -77,7 +78,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 2. Blog ve rehber yazıları
   const blogPages: MetadataRoute.Sitemap = dynamicBlogPosts.map((post) => ({
     url: `${baseUrl}/blog/${post.slug}`,
-    ...(post.published_at ? { lastModified: new Date(post.published_at) } : {}),
+    // Yayın zamanı Türkiye saatiyle yazılır (6.12.2026); önceden UTC sanılıp üç saat ileri kayıyordu.
+    ...(isoZaman(post.published_at) ? { lastModified: isoZaman(post.published_at) } : {}),
     changeFrequency: 'weekly' as const,
     priority: 0.8,
   }));

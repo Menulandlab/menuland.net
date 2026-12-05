@@ -6,7 +6,7 @@ import { Search, ArrowUpRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getCategoryUrl } from '../lib/utils';
 import { sonBlogYazilari } from '@/lib/anaSayfaBlog';
-import { SITE_URL, APP_STORE_URL, GOOGLE_PLAY_URL, KURUMSAL_URL, jsonLd } from '@/lib/site';
+import { SITE_URL, APP_STORE_URL, GOOGLE_PLAY_URL, KURUMSAL_URL, INSTAGRAM_URL, jsonLd } from '@/lib/site';
 import { tumSehirler, bulunmaEki } from '@/lib/sehirSayfalari';
 import {
   anaSayfaIsletmeleri,
@@ -51,7 +51,8 @@ const anaSayfaJsonLd = {
         areaServed: 'TR',
         availableLanguage: 'Turkish',
       },
-      sameAs: [APP_STORE_URL, GOOGLE_PLAY_URL, KURUMSAL_URL],
+      // Instagram hesabı 6.12.2026'da eklendi: yapay zekâ modelleri ve arama motorları hesabı markayla eşleştirsin.
+      sameAs: [INSTAGRAM_URL, APP_STORE_URL, GOOGLE_PLAY_URL, KURUMSAL_URL],
     },
     {
       '@type': 'WebSite',

@@ -8,6 +8,7 @@ import BlogCtaCard from '@/components/BlogCtaCard';
 import YaziKarti, { SiraOgesi } from '@/components/blog/YaziKarti';
 import YaziSirasi from '@/components/blog/YaziSirasi';
 import { SITE_URL, jsonLd } from '@/lib/site';
+import { isoZaman, uzunTarih } from '@/lib/blogBolumleri';
 
 // Yazılar derlemede hazırlanır ve beş dakika önbellekten sunulur; derlemeden sonra eklenen yazı ilk istendiğinde
 // hazırlanır. Yayımlanmış bir yazıda yönetim panelinden yapılan düzeltme en geç beş dakika içinde sayfaya yansır
@@ -82,7 +83,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description: aciklama,
       images: [post.image],
       type: 'article',
-      publishedTime: post.date,
+      publishedTime: isoZaman(post.date),
       authors: [post.author],
     },
   };
@@ -136,7 +137,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     headline: ARAMA_METNI[post.slug]?.baslik || post.title,
     description: post.excerpt || undefined,
     image: post.image ? [post.image] : undefined,
-    datePublished: post.date || undefined,
+    datePublished: isoZaman(post.date),
     author: { '@type': 'Organization', name: post.author || 'Menuland Ekibi', url: SITE_URL },
     publisher: {
       '@type': 'Organization',
@@ -177,9 +178,8 @@ export default async function BlogPostPage({ params }: PageProps) {
           <span>•</span>
           <span className="flex items-center gap-1.5">
             <Calendar className="h-4 w-4 text-zinc-400" />
-            <time dateTime={new Date(post.date).toISOString()}>
-              {new Date(post.date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}
-            </time>
+            {/* Tarih metinden okunur (6.12.2026): Vercel'in UTC saati gece yarısına yakın yazılarda günü kaydırmasın. */}
+            <time dateTime={isoZaman(post.date)}>{uzunTarih(post.date)}</time>
           </span>
           <span>•</span>
           <span className="flex items-center gap-1.5">

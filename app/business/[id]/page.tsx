@@ -360,18 +360,22 @@ export default async function BusinessDetail({ params }: PageProps) {
         description: business.description || undefined,
         image: businessImages.length > 0 ? businessImages : undefined,
         telephone: business.phone || undefined,
-        address: adres
-          ? {
-              '@type': 'PostalAddress',
-              streetAddress: adres,
-              addressLocality: ilce || undefined,
-              addressRegion: il || undefined,
-              addressCountry: 'TR',
-            }
-          : undefined,
+        // Sokak adresi kayıtta yoksa da il ve ilçe yazılır (6.12.2026). Google işletme bilgisinde adresi zorunlu
+        // sayıyor; önceden adressiz kayıtlarda (ör. yalnızca konumu olan işletmeler) adres alanı hiç çıkmıyordu.
+        address:
+          adres || ilce || il
+            ? {
+                '@type': 'PostalAddress',
+                streetAddress: adres || undefined,
+                addressLocality: ilce || undefined,
+                addressRegion: il || undefined,
+                addressCountry: 'TR',
+              }
+            : undefined,
         geo: konumVar ? { '@type': 'GeoCoordinates', latitude: enlem, longitude: boylam } : undefined,
         // priceRange bilerek yazılmaz (5.12.2026): kayıtlardaki price_range neredeyse hep aynı varsayılan değer.
-        hasMenu: menuGosterilir ? `${sayfaUrl}#menu` : undefined,
+        // Menü başka sitedeyse o adres yazılır (6.12.2026); başlıkta "Menü" geçen sayfa menünün yerini de söyler.
+        hasMenu: menuGosterilir ? `${sayfaUrl}#menu` : disMenuBilgisi?.adres,
         openingHoursSpecification: saatler.some((s) => s.acilis)
           ? saatler
               .filter((s) => s.acilis && s.kapanis)
