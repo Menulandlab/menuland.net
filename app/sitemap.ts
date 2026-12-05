@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next';
 import { getBusinessListingCategories } from '@/src/api/businessService';
 import { publicApiClient } from '@/src/api/client';
 import { getBusinessUrl, getCategoryUrl } from '@/lib/utils';
-import { getBlogPosts } from '@/src/api/blogService';
+import { tumBlogYazilari } from '@/src/api/blogService';
 import { getAllDocsArticles } from '@/src/data/docs-data';
 import { SITE_URL } from '@/lib/site';
 import { acikSehirVerileri, tumSehirler, yerVerisi, EN_AZ_YER } from '@/lib/sehirSayfalari';
@@ -45,8 +45,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL;
 
   // Uzun süren istekler birlikte başlar (önce sırayla bekleniyordu).
+  // Blog yazılarının hepsi: API bir istekte en çok 100 yazı verdiği için sayfa sayfa okunur (5.12.2026'ya kadar
+  // yalnızca ilk 50 yazı alınıyordu).
   const [dynamicBlogPosts, isletmeler, yerSehirleri] = await Promise.all([
-    getBlogPosts(),
+    tumBlogYazilari(),
     tumIsletmeler(),
     gezilecekYerSehirleri(),
   ]);

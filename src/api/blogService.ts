@@ -137,6 +137,47 @@ export async function getBlogPosts(params?: {
 }
 
 /**
+ * Yayımlanmış bütün yazılar, en yeniden en eskiye (5.12.2026).
+ *
+ * API bir istekte en çok 100 yazı veriyor. Blog gündem yazılarıyla günde birkaç yazı büyüyeceği için /blog sayfası ve
+ * site haritası yazıları sayfa sayfa ister; en çok 10 sayfa (1.000 yazı) okunur. Bir sayfa alınamazsa o ana kadar
+ * gelen yazılar kullanılır. Hiç yazı gelmezse getBlogPosts'taki gibi sabit yazılara düşülür.
+ */
+export async function tumBlogYazilari(): Promise<BlogPostItem[]> {
+  const SAYFA_BOYU = 100;
+  const EN_COK_SAYFA = 10;
+  const yazilar: BlogPostItem[] = [];
+  const gorulen = new Set<string>();
+
+  for (let sayfa = 1; sayfa <= EN_COK_SAYFA; sayfa++) {
+    try {
+      const res = await publicApiClient.get('/blog-posts', {
+        params: { page: sayfa, limit: SAYFA_BOYU },
+        timeout: 8000,
+      });
+      const veri: unknown[] | null = res.data?.success && Array.isArray(res.data.data) ? res.data.data : null;
+      if (!veri) break;
+      for (const ham of veri) {
+        const yazi = normalizePost(ham);
+        // Sayfalar okunurken yeni yazı eklenirse aynı yazı iki sayfada görünebilir.
+        if (!yazi.slug || gorulen.has(yazi.slug)) continue;
+        gorulen.add(yazi.slug);
+        yazilar.push(yazi);
+      }
+      const toplamSayfa = Number(res.data?.pagination?.totalPages) || 1;
+      if (sayfa >= toplamSayfa || veri.length < SAYFA_BOYU) break;
+    } catch (error) {
+      const neden = error instanceof Error ? error.message : 'Ağ ya da sunucu hatası';
+      console.warn(`[blogService] Blog yazılarının ${sayfa}. sayfası alınamadı:`, neden);
+      break;
+    }
+  }
+
+  if (yazilar.length > 0) return yazilar;
+  return fallbackBlogPosts.map(normalizePost);
+}
+
+/**
  * Slug değerine göre tekil bir makale detayını çeker
  */
 export async function getBlogPostBySlug(slug: string): Promise<{

@@ -30,6 +30,18 @@ body {
   color-scheme: light dark;
 }
 
+/* ===== BLOG KARUSELİ ===== */
+/* Etkin slaytın altındaki ince çizgi otomatik geçiş süresince soldan sağa dolar (components/blog/BlogKarusel.tsx).
+   Süre bileşende verilir; "hareketi azalt" açıksa otomatik geçiş olmadığı için bu animasyon hiç başlatılmaz. */
+@keyframes karusel-ilerle {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 /* ===== MOBİL DOKUNMA İYİLEŞTİRMELERİ ===== */
 /* iOS Safari / Chrome 300ms gecikmeyi ve gri flash'ı kaldırır */
 button,

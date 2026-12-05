@@ -2,9 +2,11 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getBlogPostBySlug, getBlogPosts, formatBlogContent } from '@/src/api/blogService';
-import { ArrowLeft, Calendar, Clock, User, Share2, Tag, BookOpen } from 'lucide-react';
+import { ArrowLeft, Calendar, Clock, User } from 'lucide-react';
 import ReklamAlani from '@/components/ReklamAlani';
 import BlogCtaCard from '@/components/BlogCtaCard';
+import YaziKarti, { SiraOgesi } from '@/components/blog/YaziKarti';
+import YaziSirasi from '@/components/blog/YaziSirasi';
 import { SITE_URL, jsonLd } from '@/lib/site';
 
 // Yazılar derlemede hazırlanır ve beş dakika önbellekten sunulur; derlemeden sonra eklenen yazı ilk istendiğinde
@@ -154,7 +156,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           href="/blog"
           className="text-sm font-semibold text-[#FF4D00] flex items-center gap-1.5 hover:underline"
         >
-          <ArrowLeft className="h-4 w-4" /> Tüm Rehber Yazılarına Dön
+          <ArrowLeft className="h-4 w-4" /> Bloga dön
         </Link>
         <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 bg-zinc-100 px-3 py-1 rounded-full">
           {post.category}
@@ -232,44 +234,33 @@ export default async function BlogPostPage({ params }: PageProps) {
 
       <ReklamAlani yer="blog-yazi-sonu" />
 
-      {/* İlgili / Önerilen Yazılar */}
+      {/* Diğer yazılar (5.12.2026): blog sayfasındaki bölüm sıralarıyla aynı yatay sıra ve aynı kart. Sıra telefonda
+          parmakla, geniş ekranda başlığın yanındaki oklarla kaydırılır. */}
       {relatedPosts.length > 0 && (
-        <section className="mt-8 flex flex-col gap-6 pt-10 border-t border-gray-100">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl sm:text-2xl font-bold text-zinc-900 flex items-center gap-2">
-              <BookOpen className="h-5 w-5 text-[#FF4D00]" /> İlginizi Çekebilecek Diğer Rehberler
-            </h2>
-            <Link href="/blog" className="text-xs font-bold text-[#FF4D00] hover:underline">
-              Tümünü Gör
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div className="mt-8 flex flex-col gap-6 border-t border-zinc-200 pt-10">
+          <YaziSirasi id="diger-yazilar" baslik="Diğer yazılar" etiket="Menuland blog">
             {relatedPosts.map((related) => (
-              <Link
-                key={related.slug}
-                href={`/blog/${related.slug}`}
-                className="group flex flex-col bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-lg transition-all"
-              >
-                <div className="h-32 w-full bg-zinc-100 overflow-hidden">
-                  <img
-                    src={related.image}
-                    alt={related.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                  />
-                </div>
-                <div className="p-4 flex flex-col gap-2">
-                  <span className="text-[10px] font-bold text-[#FF4D00] uppercase tracking-wider">
-                    {related.category}
-                  </span>
-                  <h3 className="text-sm font-bold text-zinc-900 group-hover:text-[#FF4D00] transition-colors line-clamp-2 leading-snug">
-                    {related.title}
-                  </h3>
-                </div>
-              </Link>
+              <SiraOgesi key={related.slug}>
+                <YaziKarti
+                  yazi={{
+                    slug: related.slug,
+                    title: related.title,
+                    image: related.image,
+                    category: related.category,
+                    date: related.date,
+                    readTime: related.readTime,
+                  }}
+                />
+              </SiraOgesi>
             ))}
-          </div>
-        </section>
+          </YaziSirasi>
+          <Link
+            href="/blog#butun-yazilar"
+            className="self-start rounded-sm text-sm font-bold text-[#D63F00] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF4D00]"
+          >
+            Bütün yazılar
+          </Link>
+        </div>
       )}
     </div>
   );

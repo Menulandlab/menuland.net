@@ -30,7 +30,10 @@ export type ReklamYeri =
   | 'kesfet'
   | 'sehir-sayfasi'
   | 'liste-orta'
-  | 'liste-alti';
+  | 'liste-alti'
+  | 'blog-liste-orta'
+  | 'blog-liste-yan'
+  | 'blog-liste-alt';
 
 /**
  * Her yerin Yandex bloğu ve rapor numarası (statId, 1–1.000.000.000). Rapor numarası aynı bloğun hangi yerde ne
@@ -48,6 +51,10 @@ export const REKLAM_YERLERI: Record<ReklamYeri, { blok: string; raporNo: number 
   'sehir-sayfasi': { blok: VARSAYILAN_BLOK, raporNo: 9 },
   'liste-orta': { blok: VARSAYILAN_BLOK, raporNo: 10 },
   'liste-alti': { blok: VARSAYILAN_BLOK, raporNo: 11 },
+  // Karuselli blog sayfası (5.12.2026): bölüm sıraları arası, geniş ekranda yan sütun, arşivin altı.
+  'blog-liste-orta': { blok: VARSAYILAN_BLOK, raporNo: 12 },
+  'blog-liste-yan': { blok: VARSAYILAN_BLOK, raporNo: 13 },
+  'blog-liste-alt': { blok: VARSAYILAN_BLOK, raporNo: 14 },
 };
 
 /** Yandex'in onError ile verdiği bilgi (Yandex belgesi: type "error" ya da "warning", code, text). */
