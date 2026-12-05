@@ -123,8 +123,53 @@ dialog::backdrop {
 }
 
 /* Dialog açıkken scroll'u engelle */
-body:has(dialog[open]) {
+body:has(dialog[open]:not([data-kaydirma-kilidi='kok'])) {
   overflow: hidden;
   position: fixed;
   width: 100%;
+}
+
+/* İşletme sayfasındaki ürün fotoğrafı penceresi (5.12.2026): yukarıdaki kural gövdeyi sabitlediği için sayfa en üste
+   atlıyor ve ziyaretçi menüdeki yerini kaybediyordu. Bu pencerede yalnızca kaydırma durur, sayfa yerinde kalır. */
+html:has(dialog[data-kaydirma-kilidi='kok'][open]) {
+  overflow: hidden;
+}
+
+/* Aynı pencerenin arka planı koyu değil, markanın açık krem tonu (koyu zemin kullanılmaz). Bu kural katmansız olduğu
+   için Tailwind sınıfıyla değil burada yazılır; yukarıdaki genel dialog::backdrop kuralını ezer. */
+dialog[data-kaydirma-kilidi='kok']::backdrop {
+  background: rgba(255, 244, 237, 0.92);
+}
+
+/* İşletme sayfasındaki menü (5.12.2026): ürün adının yanındaki fotoğraf bağlantısı. Simge satır içi SVG yerine maskeyle
+   çizilir: uzun menülerde (yüzlerce fotoğraflı ürün) sayfadaki öğe sayısını ve HTML boyutunu belirgin biçimde azaltır.
+   Şekil lucide-react'teki Camera simgesiyle aynıdır. */
+.urun-foto {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin-block: -0.375rem;
+  border-radius: 9999px;
+  color: #d63f00;
+  transition: background-color 150ms;
+}
+.urun-foto:hover {
+  background-color: #fff4ed;
+}
+.urun-foto:focus-visible {
+  outline: 2px solid #ff4d00;
+  outline-offset: 2px;
+}
+.urun-foto::before {
+  content: '';
+  width: 1rem;
+  height: 1rem;
+  background-color: currentColor;
+  forced-color-adjust: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
 }

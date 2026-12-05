@@ -4,20 +4,28 @@ import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { createReservationAction } from '../app/actions/auth';
-import { Calendar, User, Phone, Users, MessageSquare, AlertCircle, CheckCircle } from 'lucide-react';
+import { girisAdresi } from '@/lib/guvenliYol';
+import CizgiliEtiket from '@/components/blog/CizgiliEtiket';
+import { User, Phone, Users, MessageSquare, AlertCircle, CheckCircle } from 'lucide-react';
 
 interface ReservationSectionProps {
   businessId: number;
-  businessName: string;
-  businessSlug: string;
+  /** İşletme sayfasının yolu (/business/<ad>-<no>); girişten sonra bu sayfanın rezervasyon bölümüne dönülür. */
+  isletmeYolu: string;
 }
 
-export default function ReservationSection({ businessId, businessName, businessSlug }: ReservationSectionProps) {
+/**
+ * Rezervasyon talebi (işletme sayfası). 5.12.2026'da sayfanın dergi düzenine geçti: turuncu degrade kart yerine kalın
+ * çizgiyle başlayan kutusuz bölüm. Girişten dönüş adresi düzeltildi: önceden işletme numarası adrese iki kez yazılıyordu.
+ */
+export default function ReservationSection({ businessId, isletmeYolu }: ReservationSectionProps) {
   const { user, isAuthenticated } = useAuth();
   const router = useRouter();
 
   // Form states
-  const [customerName, setCustomerName] = useState(user?.name || '');
+  // Ad alanı giriş yapan kullanıcının adıyla dolu gelir; ziyaretçi değiştirirse onun yazdığı kullanılır.
+  const [adGirdisi, setCustomerName] = useState<string | null>(null);
+  const customerName = adGirdisi ?? user?.name ?? '';
   const [customerPhone, setCustomerPhone] = useState('');
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
@@ -30,13 +38,6 @@ export default function ReservationSection({ businessId, businessName, businessS
   const [success, setSuccess] = useState(false);
   const [showForm, setShowForm] = useState(false);
 
-  // Sync user name when user loads
-  React.useEffect(() => {
-    if (user?.name) {
-      setCustomerName(user.name);
-    }
-  }, [user]);
-
   const todayStr = React.useMemo(() => {
     const d = new Date();
     const pad = (n: number) => String(n).padStart(2, '0');
@@ -44,8 +45,7 @@ export default function ReservationSection({ businessId, businessName, businessS
   }, []);
 
   const handleLoginRedirect = () => {
-    const currentPath = `/business/${businessSlug}-${businessId}`;
-    router.push(`/login?redirect=${encodeURIComponent(currentPath)}`);
+    router.push(girisAdresi(`${isletmeYolu}#rezervasyon`));
   };
 
   const handleReservationSubmit = async (e: React.FormEvent) => {
@@ -112,28 +112,32 @@ export default function ReservationSection({ businessId, businessName, businessS
       } else {
         setError(response.message || 'Rezervasyon oluşturulamadı.');
       }
-    } catch (err) {
+    } catch {
       setError('Rezervasyon gönderilirken bir hata oluştu. Lütfen tekrar deneyin.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const baslik = (
+    <div className="flex flex-col gap-2">
+      <CizgiliEtiket kucuk>Rezervasyon</CizgiliEtiket>
+      <h2 className="text-2xl font-black tracking-tight text-[#1C1917]">Masa ayırtın</h2>
+    </div>
+  );
+  const anaDugme =
+    'inline-flex w-full items-center justify-center rounded-full bg-[#D63F00] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#AD3300] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4D00] disabled:cursor-not-allowed disabled:opacity-60';
+
   if (!isAuthenticated) {
     return (
-      <section className="rounded-3xl border border-gray-100 bg-gradient-to-br from-[#FF4D00] to-[#e04300] p-6 text-white flex flex-col gap-4 shadow-xl shadow-[#FF4D00]/10">
-        <div className="flex items-center gap-2">
-          <Calendar className="h-6 w-6" />
-          <h3 className="text-lg font-bold">Masa Rezervasyonu</h3>
-        </div>
-        <p className="text-xs text-white/90 leading-relaxed font-medium">
-          Masa rezervasyonu yapmak için Menuland hesabınıza giriş yapmanız gerekmektedir. Güvenliğiniz ve rezervasyon takibiniz için bu işlem zorunludur.
+      <section id="rezervasyon" aria-label="Rezervasyon" className="flex scroll-mt-24 flex-col gap-4 border-t-2 border-[#1C1917] pt-5">
+        {baslik}
+        <p className="text-sm leading-relaxed text-zinc-600">
+          Bu işletme Menuland üzerinden rezervasyon talebi alıyor. Talep göndermek için Menuland hesabınızla giriş yapın;
+          talebinizin durumunu uygulamadan da takip edebilirsiniz.
         </p>
-        <button
-          onClick={handleLoginRedirect}
-          className="w-full rounded-2xl bg-white py-3.5 text-center text-xs font-black text-[#FF4D00] hover:bg-orange-50 hover:scale-[1.01] active:scale-[0.99] transition-all shadow-md block cursor-pointer"
-        >
-          Giriş Yap / Kayıt Ol
+        <button type="button" onClick={handleLoginRedirect} className={anaDugme}>
+          Giriş yapın ve rezervasyon isteyin
         </button>
       </section>
     );
@@ -141,20 +145,20 @@ export default function ReservationSection({ businessId, businessName, businessS
 
   if (success) {
     return (
-      <section className="rounded-3xl border border-green-150 bg-green-50/70 p-6 text-zinc-900 flex flex-col gap-4 shadow-lg">
-        <div className="flex items-center gap-2 text-green-700">
-          <CheckCircle className="h-6 w-6 text-green-600" />
-          <h3 className="text-lg font-bold">Rezervasyon Alındı!</h3>
-        </div>
-        <p className="text-xs text-zinc-650 leading-relaxed font-semibold">
-          Rezervasyon talebiniz başarıyla iletildi. İşletme talebinizi onayladığında PuanLand puanı kazanacaksınız. Rezervasyon durumunuzu mobil uygulamamız üzerinden takip edebilirsiniz.
+      <section id="rezervasyon" aria-label="Rezervasyon" className="flex scroll-mt-24 flex-col gap-4 border-t-2 border-[#1C1917] pt-5">
+        {baslik}
+        <p className="flex items-start gap-2 text-sm font-semibold leading-relaxed text-emerald-800" role="status">
+          <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          Rezervasyon talebiniz iletildi. İşletme talebinizi onayladığında PuanLand puanı kazanacaksınız. Rezervasyon
+          durumunuzu mobil uygulamamızdan takip edebilirsiniz.
         </p>
         <button
+          type="button"
           onClick={() => {
             setSuccess(false);
             setShowForm(false);
           }}
-          className="w-full rounded-2xl bg-green-600 py-3 text-center text-xs font-black text-white hover:bg-green-700 transition-colors shadow-md block cursor-pointer"
+          className="inline-flex w-full items-center justify-center rounded-full border border-zinc-300 px-5 py-3 text-sm font-bold text-[#1C1917] transition-colors hover:border-[#D63F00] hover:text-[#D63F00]"
         >
           Tamam
         </button>
@@ -164,38 +168,29 @@ export default function ReservationSection({ businessId, businessName, businessS
 
   if (!showForm) {
     return (
-      <section className="rounded-3xl border border-gray-100 bg-gradient-to-br from-[#FF4D00] to-[#e04300] p-6 text-white flex flex-col gap-4 shadow-xl shadow-[#FF4D00]/10">
-        <div className="flex items-center gap-2">
-          <Calendar className="h-6 w-6" />
-          <h3 className="text-lg font-bold">Masa Rezervasyonu</h3>
-        </div>
-        <p className="text-xs text-white/90 leading-relaxed font-medium">
-          Bu işletme aktif olarak masa rezervasyonu kabul etmektedir. Hızlıca yerinizi ayırtın.
+      <section id="rezervasyon" aria-label="Rezervasyon" className="flex scroll-mt-24 flex-col gap-4 border-t-2 border-[#1C1917] pt-5">
+        {baslik}
+        <p className="text-sm leading-relaxed text-zinc-600">
+          Bu işletme Menuland üzerinden rezervasyon talebi alıyor. Tarih, saat ve kişi sayısını seçin; talebiniz
+          işletmeye iletilir.
         </p>
-        <button
-          onClick={() => setShowForm(true)}
-          className="w-full rounded-2xl bg-white py-3.5 text-center text-xs font-black text-[#FF4D00] hover:bg-orange-50 hover:scale-[1.01] active:scale-[0.99] transition-all shadow-md block cursor-pointer"
-        >
-          Hemen Rezervasyon Yap
+        <button type="button" onClick={() => setShowForm(true)} className={anaDugme}>
+          Rezervasyon isteyin
         </button>
       </section>
     );
   }
 
   return (
-    <section className="rounded-3xl border border-gray-100 bg-white p-6 flex flex-col gap-5 shadow-lg relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-20 h-20 bg-[#FF4D00]/5 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none" />
-
-      <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-        <div className="flex items-center gap-2">
-          <Calendar className="h-5 w-5 text-[#FF4D00]" />
-          <h3 className="text-sm font-black text-zinc-900">Rezervasyon Bilgileri</h3>
-        </div>
+    <section id="rezervasyon" aria-label="Rezervasyon" className="flex scroll-mt-24 flex-col gap-5 border-t-2 border-[#1C1917] pt-5">
+      <div className="flex items-end justify-between gap-3">
+        {baslik}
         <button
+          type="button"
           onClick={() => setShowForm(false)}
-          className="text-xs font-bold text-zinc-400 hover:text-zinc-600 transition-colors"
+          className="text-sm font-bold text-zinc-500 transition-colors hover:text-[#1C1917]"
         >
-          İptal
+          Vazgeç
         </button>
       </div>
 
@@ -209,7 +204,7 @@ export default function ReservationSection({ businessId, businessName, businessS
       <form onSubmit={handleReservationSubmit} className="space-y-4">
         {/* Ad Soyad */}
         <div className="space-y-1">
-          <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block">
+          <label className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block">
             Ad Soyad <span className="text-[#FF4D00]">*</span>
           </label>
           <div className="relative">
@@ -223,14 +218,14 @@ export default function ReservationSection({ businessId, businessName, businessS
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
               disabled={isSubmitting}
-              className="w-full bg-zinc-50 border border-gray-200 rounded-xl py-2 pl-9 pr-3 text-xs focus:bg-white focus:border-[#FF4D00] focus:ring-1 focus:ring-[#FF4D00] focus:outline-none transition-all"
+              className="w-full bg-white border border-zinc-300 rounded-xl py-2.5 pl-9 pr-3 text-base focus:bg-white focus:border-[#FF4D00] focus:ring-1 focus:ring-[#FF4D00] focus:outline-none transition-all"
             />
           </div>
         </div>
 
         {/* Telefon */}
         <div className="space-y-1">
-          <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block">
+          <label className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block">
             Telefon Numarası <span className="text-[#FF4D00]">*</span>
           </label>
           <div className="relative">
@@ -244,7 +239,7 @@ export default function ReservationSection({ businessId, businessName, businessS
               value={customerPhone}
               onChange={(e) => setCustomerPhone(e.target.value)}
               disabled={isSubmitting}
-              className="w-full bg-zinc-50 border border-gray-200 rounded-xl py-2 pl-9 pr-3 text-xs focus:bg-white focus:border-[#FF4D00] focus:ring-1 focus:ring-[#FF4D00] focus:outline-none transition-all"
+              className="w-full bg-white border border-zinc-300 rounded-xl py-2.5 pl-9 pr-3 text-base focus:bg-white focus:border-[#FF4D00] focus:ring-1 focus:ring-[#FF4D00] focus:outline-none transition-all"
             />
           </div>
         </div>
@@ -252,7 +247,7 @@ export default function ReservationSection({ businessId, businessName, businessS
         {/* Tarih & Saat */}
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block">
+            <label className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block">
               Tarih <span className="text-[#FF4D00]">*</span>
             </label>
             <input
@@ -262,12 +257,12 @@ export default function ReservationSection({ businessId, businessName, businessS
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
               disabled={isSubmitting}
-              className="w-full bg-zinc-50 border border-gray-200 rounded-xl py-2 px-3 text-xs focus:bg-white focus:border-[#FF4D00] focus:ring-1 focus:ring-[#FF4D00] focus:outline-none transition-all"
+              className="w-full bg-white border border-zinc-300 rounded-xl py-2.5 px-3 text-base focus:bg-white focus:border-[#FF4D00] focus:ring-1 focus:ring-[#FF4D00] focus:outline-none transition-all"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block">
+            <label className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block">
               Saat <span className="text-[#FF4D00]">*</span>
             </label>
             <input
@@ -276,14 +271,14 @@ export default function ReservationSection({ businessId, businessName, businessS
               value={selectedTime}
               onChange={(e) => setSelectedTime(e.target.value)}
               disabled={isSubmitting}
-              className="w-full bg-zinc-50 border border-gray-200 rounded-xl py-2 px-3 text-xs focus:bg-white focus:border-[#FF4D00] focus:ring-1 focus:ring-[#FF4D00] focus:outline-none transition-all"
+              className="w-full bg-white border border-zinc-300 rounded-xl py-2.5 px-3 text-base focus:bg-white focus:border-[#FF4D00] focus:ring-1 focus:ring-[#FF4D00] focus:outline-none transition-all"
             />
           </div>
         </div>
 
         {/* Kişi Sayısı */}
         <div className="space-y-1">
-          <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block">
+          <label className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block">
             Kişi Sayısı <span className="text-[#FF4D00]">*</span>
           </label>
           <div className="relative">
@@ -299,14 +294,14 @@ export default function ReservationSection({ businessId, businessName, businessS
               value={personCount}
               onChange={(e) => setPersonCount(e.target.value)}
               disabled={isSubmitting}
-              className="w-full bg-zinc-50 border border-gray-200 rounded-xl py-2 pl-9 pr-3 text-xs focus:bg-white focus:border-[#FF4D00] focus:ring-1 focus:ring-[#FF4D00] focus:outline-none transition-all"
+              className="w-full bg-white border border-zinc-300 rounded-xl py-2.5 pl-9 pr-3 text-base focus:bg-white focus:border-[#FF4D00] focus:ring-1 focus:ring-[#FF4D00] focus:outline-none transition-all"
             />
           </div>
         </div>
 
         {/* Not */}
         <div className="space-y-1">
-          <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block">
+          <label className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block">
             Özel İstek / Not (Opsiyonel)
           </label>
           <div className="relative">
@@ -319,7 +314,7 @@ export default function ReservationSection({ businessId, businessName, businessS
               value={customerNote}
               onChange={(e) => setCustomerNote(e.target.value)}
               disabled={isSubmitting}
-              className="w-full bg-zinc-50 border border-gray-200 rounded-xl py-2 pl-9 pr-3 text-xs focus:bg-white focus:border-[#FF4D00] focus:ring-1 focus:ring-[#FF4D00] focus:outline-none transition-all resize-none"
+              className="w-full bg-white border border-zinc-300 rounded-xl py-2.5 pl-9 pr-3 text-base focus:bg-white focus:border-[#FF4D00] focus:ring-1 focus:ring-[#FF4D00] focus:outline-none transition-all resize-none"
             />
           </div>
         </div>
@@ -328,7 +323,7 @@ export default function ReservationSection({ businessId, businessName, businessS
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full bg-[#FF4D00] hover:bg-[#e04300] disabled:bg-zinc-350 text-white font-black text-xs py-3.5 rounded-xl shadow-md hover:shadow-lg transition-all flex justify-center items-center gap-1.5 cursor-pointer"
+          className={`${anaDugme} gap-1.5`}
         >
           {isSubmitting ? (
             <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
