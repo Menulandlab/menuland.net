@@ -7,8 +7,9 @@ import { blogPosts as sabitYazilar } from '@/src/data/blog-posts';
  *
  * Ana sayfa önceden src/data/blog-posts.ts içindeki sabit yazıların ilk üçünü gösteriyordu; blogda yayınlanan yeni
  * yazılar ana sayfada hiç görünmüyordu. Artık yazılar /blog sayfasıyla aynı API'den gelir. Ana sayfa her istekte
- * çizildiği için (konum çerezleri) liste ayrıca önbelleğe alınır ve saatte bir yenilenir. API yanıt vermezse
- * getBlogPosts sabit yazılara düşer; önbellek de hata verirse yine sabit yazılar gösterilir.
+ * çizildiği için (konum çerezleri) liste ayrıca önbelleğe alınır ve beş dakikada bir yenilenir (5.12.2026'ya kadar
+ * saatte bir; /blog listesiyle aynı süre). API yanıt vermezse getBlogPosts sabit yazılara düşer; önbellek de hata
+ * verirse yine sabit yazılar gösterilir.
  */
 export type AnaSayfaBlogYazisi = {
   slug: string;
@@ -19,7 +20,7 @@ export type AnaSayfaBlogYazisi = {
   readTime: string;
 };
 
-const YENILEME_SANIYE = 3600;
+const YENILEME_SANIYE = 300;
 
 function kisalt(yazi: {
   slug: string;

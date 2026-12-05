@@ -7,10 +7,11 @@ import ReklamAlani from '@/components/ReklamAlani';
 import BlogCtaCard from '@/components/BlogCtaCard';
 import { SITE_URL, jsonLd } from '@/lib/site';
 
-// Yazılar derlemede hazırlanır ve bir saat önbellekten sunulur; derlemeden sonra eklenen yazı ilk istendiğinde
-// hazırlanır.
+// Yazılar derlemede hazırlanır ve beş dakika önbellekten sunulur; derlemeden sonra eklenen yazı ilk istendiğinde
+// hazırlanır. Yayımlanmış bir yazıda yönetim panelinden yapılan düzeltme en geç beş dakika içinde sayfaya yansır
+// (5.12.2026'ya kadar bir saatti; blog listesiyle aynı süre).
 export const dynamicParams = true;
-export const revalidate = 3600;
+export const revalidate = 300;
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -85,14 +86,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-/** Yazı gövdesinin biçimi (yazı içi reklamla ikiye bölününce iki parça da aynı sınıfı alır). */
+/**
+ * Yazı gövdesinin biçimi (yazı içi reklamla ikiye bölününce iki parça da aynı sınıfı alır).
+ *
+ * Bağlantılar (5.12.2026): "prose" sınıfı typography eklentisi kurulu olmadığı için hiçbir şey yapmıyor; yazı içindeki
+ * bağlantılar düz metinle aynı görünüyordu. Bağlantı metni koyu ve kalın kalır (turuncu yazı beyaz zeminde yeterli
+ * karşıtlık vermiyor), altı Menuland turuncusuyla çizilir; üzerine gelince yazı da turuncu olur.
+ */
 const YAZI_SINIFI = `prose prose-zinc sm:prose-lg max-w-none text-zinc-700 leading-relaxed
   [&>p]:mb-6 [&>p]:leading-relaxed
   [&>h2]:text-2xl [&>h2]:font-black [&>h2]:text-zinc-950 [&>h2]:mt-10 [&>h2]:mb-4 [&>h2]:tracking-tight
   [&>h3]:text-xl [&>h3]:font-bold [&>h3]:text-zinc-900 [&>h3]:mt-6 [&>h3]:mb-3
   [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:mb-6 [&>ul]:space-y-2
   [&>ul>li]:text-zinc-700
-  [&>strong]:text-zinc-950 [&>strong]:font-bold`;
+  [&>strong]:text-zinc-950 [&>strong]:font-bold
+  [&_a]:font-semibold [&_a]:text-zinc-900 [&_a]:underline [&_a]:decoration-[#FF4D00] [&_a]:decoration-2
+  [&_a]:underline-offset-4 [&_a:hover]:text-[#FF4D00]`;
 
 /**
  * Yazıyı ortadaki ara başlıktan (h2) önce ikiye böler; yazı içi reklam araya girer (26.11.2026). Yazıların bütün

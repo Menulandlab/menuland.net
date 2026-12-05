@@ -6,8 +6,11 @@ import { DEFAULT_OG_IMAGE } from '@/lib/site';
 import { Clock, Calendar, ArrowRight, BookOpen, ArrowLeft } from 'lucide-react';
 import ReklamAlani from '@/components/ReklamAlani';
 
-// Blog listesi bir saat önbellekten sunulur; yeni yazı en geç bir saat içinde listede görünür.
-export const revalidate = 3600;
+// Blog listesi beş dakika önbellekten sunulur (5.12.2026'ya kadar bir saatti). Yönetim panelinde yayımlanan yazı, liste
+// bir saatlik kopyadan sunulduğu için yayından sonra bir saate kadar listede görünmüyordu. Süre dolduktan sonraki ilk
+// ziyaret eski kopyayı görür ve yenilemeyi başlatır; ondan sonraki ziyaret yeni listeyi görür. İçerik değişmediyse
+// yenileme Vercel'de yazma sayılmaz.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Blog ve Lezzet Rehberi',
