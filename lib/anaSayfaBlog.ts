@@ -17,6 +17,8 @@ export type AnaSayfaBlogYazisi = {
   excerpt: string;
   image: string;
   category: string;
+  /** Yayın tarihi (ISO); kartta "5 Ara 2026" olarak yazılır. */
+  date: string;
   readTime: string;
 };
 
@@ -28,6 +30,7 @@ function kisalt(yazi: {
   excerpt?: string;
   image?: string;
   category?: string;
+  date?: string;
   readTime?: string;
 }): AnaSayfaBlogYazisi {
   return {
@@ -36,14 +39,16 @@ function kisalt(yazi: {
     excerpt: yazi.excerpt || '',
     image: yazi.image || '/img/blog/default.jpg',
     category: yazi.category || 'Gastronomi',
+    date: yazi.date || '',
     readTime: yazi.readTime || '5 dk',
   };
 }
 
+// Önbellek anahtarı 5.12.2026'da v2 oldu: girdiye tarih eklendi, tarihsiz eski girdiler okunmasın.
 const sonYazilariGetir = unstable_cache(
   async (adet: number): Promise<AnaSayfaBlogYazisi[]> =>
     (await getBlogPosts({ limit: adet })).slice(0, adet).map(kisalt),
-  ['ana-sayfa-son-blog-yazilari-v1'],
+  ['ana-sayfa-son-blog-yazilari-v2'],
   { revalidate: YENILEME_SANIYE }
 );
 

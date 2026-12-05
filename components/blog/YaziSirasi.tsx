@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import CizgiliEtiket from './CizgiliEtiket';
@@ -10,16 +11,23 @@ import CizgiliEtiket from './CizgiliEtiket';
  * Sıra JavaScript olmadan da çalışır: kartlar CSS scroll-snap ile parmakla ya da dokunmatik yüzeyle kaydırılır.
  * Geniş ekranda başlığın yanındaki oklar sırayı bir ekran genişliği kadar kaydırır; sıranın başında ve sonunda ilgili
  * ok pasifleşir. Kartlar sunucuda çizilip children olarak gelir; bu bileşen yalnızca kaydırmayı yönetir.
+ * Ana sayfadaki işletme sırası da bunu kullanır (ogeAdi okların ekran okuyucu adında, baglanti başlığın yanında).
  */
 export default function YaziSirasi({
   id,
   baslik,
   etiket,
+  ogeAdi = 'yazılar',
+  baglanti,
   children,
 }: {
   id: string;
   baslik: string;
   etiket?: string;
+  /** Okların ekran okuyucu adı: "<başlık>: önceki <ogeAdi>". */
+  ogeAdi?: string;
+  /** Başlığın yanındaki "Tümünü gör" türü bağlantı; telefonda da görünür. */
+  baglanti?: { href: string; metin: string };
   children: ReactNode;
 }) {
   const izRef = useRef<HTMLDivElement>(null);
@@ -64,13 +72,23 @@ export default function YaziSirasi({
             {baslik}
           </h2>
         </div>
-        <div className="hidden shrink-0 gap-2 sm:flex">
-          <button type="button" onClick={() => kaydir(-1)} disabled={basta} aria-label={`${baslik}: önceki yazılar`} className={okSinifi}>
-            <ArrowLeft className="h-4 w-4" />
-          </button>
-          <button type="button" onClick={() => kaydir(1)} disabled={sonda} aria-label={`${baslik}: sonraki yazılar`} className={okSinifi}>
-            <ArrowRight className="h-4 w-4" />
-          </button>
+        <div className="flex shrink-0 items-center gap-4">
+          {baglanti && (
+            <Link
+              href={baglanti.href}
+              className="inline-flex items-center gap-1.5 rounded-sm text-sm font-bold text-[#D63F00] transition-colors hover:text-[#AD3300] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF4D00]"
+            >
+              {baglanti.metin} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          )}
+          <div className="hidden gap-2 sm:flex">
+            <button type="button" onClick={() => kaydir(-1)} disabled={basta} aria-label={`${baslik}: önceki ${ogeAdi}`} className={okSinifi}>
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+            <button type="button" onClick={() => kaydir(1)} disabled={sonda} aria-label={`${baslik}: sonraki ${ogeAdi}`} className={okSinifi}>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </div>
       <div
