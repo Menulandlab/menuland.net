@@ -120,11 +120,22 @@ export default async function Home() {
       >
         <div className="flex min-w-0 flex-col gap-6 lg:col-span-6">
           <CizgiliEtiket>{yerAdi ? `${districtName ? `${districtName}, ` : ''}${cityName || ''}` : 'Türkiye genelinde güncel menüler'}</CizgiliEtiket>
+          {/* Satırlar elle bölünür (6.12.2026). Yazı tipi geç inince başlık önce yedek yazı tipiyle 3 satır, sonra asıl
+              yazı tipiyle 4 satır oluyor (1024 pikselde 4'ten 5'e) ve altındaki içerik yaklaşık 42 piksel kayıyordu.
+              Telefonda ve geniş ekranda 4 satır, arada 3 satır; her satır iki yazı tipinde de tek satıra sığar. 360
+              pikselden dar ekranda ve 1024–1150 piksel arasında yazı biraz küçülür ki en uzun satır da sığsın. */}
           <h1
             id="ana-baslik"
-            className="text-[2.6rem] font-black leading-[1.02] tracking-tight text-[#1C1917] text-balance sm:text-6xl lg:text-[4.1rem]"
+            className="text-[2.6rem] font-black leading-[1.02] tracking-tight text-[#1C1917] text-balance max-[360px]:text-[2.3rem] sm:text-6xl lg:text-[length:clamp(3.4rem,calc(6.4vw_-_8px),4.1rem)]"
           >
-            Aradığınız lezzetin <span className="text-[#FF4D00]">en güncel menüsü</span>{' '}Menuland&apos;de
+            Aradığınız <br className="sm:hidden lg:inline" />
+            lezzetin <br className="hidden sm:inline lg:hidden" />
+            <span className="text-[#FF4D00]">
+              en <br className="sm:hidden lg:inline" />
+              güncel menüsü
+            </span>{' '}
+            <br />
+            Menuland&apos;de
           </h1>
           <p className="max-w-xl text-base leading-relaxed text-zinc-600 sm:text-lg">
             {yerAdi ? (

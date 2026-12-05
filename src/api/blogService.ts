@@ -57,8 +57,9 @@ export function formatBlogContent(content?: string): string {
         return html;
       }
 
-      // Zaten bir blok elementi ise (h2, h3, ul, ol, blockquote, img)
-      if (/^<(h[1-6]|p|div|ul|ol|blockquote|img|figure)/i.test(trimmed)) {
+      // Zaten bir blok elementi ise (h2, h3, ul, ol, blockquote, img, table). Tablo 6.12.2026'da eklendi: yoksa
+      // paragrafa sarılıyordu ve tarayıcı paragrafı tablodan önce kapatıyordu.
+      if (/^<(h[1-6]|p|div|ul|ol|blockquote|img|figure|table)/i.test(trimmed)) {
         return trimmed;
       }
 

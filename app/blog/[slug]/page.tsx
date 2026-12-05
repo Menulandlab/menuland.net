@@ -120,6 +120,12 @@ function ortadanBol(html: string): [string, string] | null {
   return [html.slice(0, kesme), html.slice(kesme)];
 }
 
+/** Yazıdaki her tabloyu yatay kaydırılan bir kaba alır (6.12.2026): telefonda geniş tablo sayfayı yana kaydırmasın.
+ *  Tablonun stili globals.css'teki blog-tablo bölümünde. */
+function tablolariSar(html: string): string {
+  return html.replace(/<table[\s>][\s\S]*?<\/table>/gi, (tablo) => `<div class="blog-tablo">${tablo}</div>`);
+}
+
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params;
   const { post, related: relatedPosts } = await getBlogPostBySlug(slug);
@@ -128,7 +134,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     notFound();
   }
 
-  const yaziGovdesi = formatBlogContent(post.content);
+  const yaziGovdesi = tablolariSar(formatBlogContent(post.content));
   const yaziParcalari = ortadanBol(yaziGovdesi);
   const yaziUrl = `${SITE_URL}/blog/${post.slug}`;
   const yaziJsonLd = {

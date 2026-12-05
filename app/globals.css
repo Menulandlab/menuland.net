@@ -173,3 +173,54 @@ dialog[data-kaydirma-kilidi='kok']::backdrop {
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+
+/* ===== BLOG YAZISINDAKİ TABLOLAR (6.12.2026) ===== */
+/* Blogda typography eklentisi kurulu değil; prose sınıfları tabloya hiçbir stil vermiyor ve tablo tarayıcının çıplak
+   görünümüyle çıkıyordu. Hesap Lütfen fiyat derlemeleri tabloyla yazılacak. Yazıdaki her tablo blog-tablo
+   kabına alınır (app/blog/[slug]/page.tsx); telefonda geniş tablo sayfayı değil yalnızca kendi kabını yana kaydırır.
+   Kutusuz düzen: çerçeve ve koyu zemin yok, yalnızca satır çizgileri. Fiyat gibi sayı sütunları için hücreye "sayi"
+   sınıfı verilir; o hücre sağa yaslanır. */
+.blog-tablo {
+  margin-block: 2rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.blog-tablo table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.blog-tablo caption {
+  caption-side: top;
+  padding-bottom: 0.75rem;
+  text-align: left;
+  font-weight: 700;
+  color: #1c1917;
+}
+.blog-tablo th {
+  padding: 0 1rem 0.625rem 0;
+  border-bottom: 2px solid #1c1917;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #52525b;
+}
+.blog-tablo td {
+  padding: 0.75rem 1rem 0.75rem 0;
+  border-bottom: 1px solid #e4e4e7;
+  vertical-align: top;
+  color: #3f3f46;
+}
+.blog-tablo th:last-child,
+.blog-tablo td:last-child {
+  padding-right: 0;
+}
+.blog-tablo .sayi {
+  text-align: right;
+  white-space: nowrap;
+}

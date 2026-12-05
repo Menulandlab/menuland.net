@@ -29,7 +29,7 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  webpack: (config, { dev }) => {
+  webpack: (config, { dev, config: ayarlar }) => {
     config.resolve.alias["@react-native-async-storage/async-storage"] = path.resolve(
       __dirname,
       "./lib/asyncStorageMock.ts"
@@ -40,6 +40,16 @@ const nextConfig: NextConfig = {
         __DEV__: JSON.stringify(dev),
       })
     );
+
+    // Derleme önbelleği yayın kimliğine bağlanır (6.12.2026). Next 16.2.9, webpack önbelleğinin sürüm anahtarına
+    // yayın kimliğini (deploymentId) katmıyor. Vercel önceki yayının önbelleğini geri yükleyince next/font'un ürettiği
+    // stil dosyası eski kimliği taşıyordu (?dpl=<eski>), sayfadaki önceden indirme bağlantıları ise yenisini. Adresler
+    // tutmadığı için yazı tipi iki kez ve geç iniyor, ana sayfa başlığı yazı tipi değişince kayıyordu.
+    // Kimlik, Next'in çözdüğü ayardan okunur (NEXT_DEPLOYMENT_ID ya da deploymentId, hangisi verildiyse).
+    const yayinKimligi = ayarlar.deploymentId;
+    if (!dev && yayinKimligi && config.cache && typeof config.cache === 'object' && 'version' in config.cache) {
+      config.cache.version = `${config.cache.version}|${yayinKimligi}`;
+    }
 
     return config;
   },
