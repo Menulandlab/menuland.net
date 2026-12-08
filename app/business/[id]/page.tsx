@@ -23,6 +23,7 @@ import {
   SITE_URL,
   DEFAULT_OG_IMAGE,
   KURUMSAL_URL,
+  APP_STORE_ID,
   APP_STORE_URL,
   GOOGLE_PLAY_URL,
   jsonLd,
@@ -166,6 +167,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description,
     alternates: { canonical: url },
     ...(pasif ? { robots: { index: false, follow: true } } : {}),
+    // Safari'nin uygulama şeridindeki "Aç" düğmesi aynı işletmeyi uygulamada açar (8.12.2026). Bağlantı sayısal
+    // biçimdedir, çünkü uygulama yalnızca /business/<numara> biçimini tanıyor (mobil app/_layout.tsx).
+    itunes: { appId: APP_STORE_ID, appArgument: `${SITE_URL}/business/${business.id}` },
     openGraph: {
       title,
       description,

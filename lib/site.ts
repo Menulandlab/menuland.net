@@ -23,6 +23,12 @@ export const DEFAULT_OG_IMAGE = {
 };
 
 export const APP_STORE_URL = 'https://apps.apple.com/tr/app/menuland/id6618147785?l=tr';
+/**
+ * App Store'daki uygulama numarası. iPhone ve iPad'de Safari'nin kendi uygulama şeridi (Smart App Banner) bunu
+ * okur: uygulama yüklü değilse "Al", yüklüyse "Aç" düğmesi gösterir (8.12.2026). Şerit Safari'nin kendi arayüzüdür
+ * ve çerez kullanmaz.
+ */
+export const APP_STORE_ID = '6618147785';
 export const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.mycompany.menuland';
 export const KURUMSAL_URL = 'https://kurumsal.menuland.net';
 /** Menuland'in onaylı Instagram hesabı (@menulandapp). */

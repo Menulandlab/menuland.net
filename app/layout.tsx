@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { DEFAULT_OG_IMAGE } from "@/lib/site";
+import { APP_STORE_ID, DEFAULT_OG_IMAGE } from "@/lib/site";
 import { AuthProvider } from "../context/AuthContext";
 import UstSerit from "../components/UstSerit";
 import Header from "../components/Header";
@@ -41,6 +41,11 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+  },
+  // iPhone ve iPad'de Safari'nin uygulama şeridi (8.12.2026): Google'dan gelen ziyaretçiyi uygulamaya taşır.
+  // İşletme sayfası kendi şeridini aynı işletmeyi uygulamada açacak bağlantıyla verir (app/business/[id]/page.tsx).
+  itunes: {
+    appId: APP_STORE_ID,
   },
   // Google AdSense site doğrulaması (meta etiketi yöntemi): ileride yeniden başvurmak için duruyor, çerez
   // kullanmaz ve AdSense betiği yüklenmez. Reklamlar 26.11.2026'dan beri Yandex'ten gelir ve betik yalnızca
