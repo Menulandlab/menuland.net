@@ -1,5 +1,6 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { axiosHtmlKorumasiEkle } from '@/lib/apiHtmlKorumasi';
 
 // Canlıda ortam değişkeni yoktur; MENULAND_API_URL yalnızca yerel denemede verilir (lib/site.ts API_URL ile aynı kural).
 const BASE_URL = process.env.MENULAND_API_URL || 'https://api.service.menuland.net';
@@ -126,3 +127,9 @@ privateApiClient.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+// API JSON yerine HTML sayfası döndürürse bir kez yeniden dener, yine HTML ise hata verir (c120, lib/apiHtmlKorumasi.ts).
+// Yukarıdaki yakalayıcılardan sonra eklenir: ikinci denemede de HTML gelirse fırlatılan hata, ağ ve 5xx yeniden deneme
+// yakalayıcısına düşmeden çağırana ulaşır (o yakalayıcı hatada config bekliyor).
+axiosHtmlKorumasiEkle(publicApiClient);
+axiosHtmlKorumasiEkle(privateApiClient);

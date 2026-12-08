@@ -1,6 +1,7 @@
 import { unstable_cache } from 'next/cache';
 import { slugify } from './utils';
 import { API_URL } from './site';
+import { htmlGelirseYenidenDene, jsonOku, onbellegiAtlayanAdres } from './apiHtmlKorumasi';
 
 /**
  * Şehir, ilçe, şehir × kategori ve gezilecek yerler sayfalarının verisi.
@@ -95,12 +96,20 @@ export interface YerVerisi {
 
 type Ham = Record<string, unknown>;
 
+/**
+ * API'den JSON okur. API JSON yerine HTML sayfası döndürürse (8.12.2026'da derlemeyi düşürdü, c120) istek bir kez
+ * daha denenir; ikinci deneme Next.js veri önbelleğine yazılmış olabilecek HTML kopyasını atlar. Yine HTML gelirse
+ * sayfa başlığını yazan bir hata fırlatılır (lib/apiHtmlKorumasi.ts).
+ */
 async function getJson(yol: string, sure: number = YENILEME_SANIYE): Promise<unknown> {
-  const yanit = await fetch(`${API_URL}${yol}`, { next: { revalidate: sure } });
-  if (!yanit.ok) {
-    throw new Error(`${yol} isteği ${yanit.status} döndü`);
-  }
-  return yanit.json();
+  return htmlGelirseYenidenDene(async (deneme) => {
+    const adres = deneme === 0 ? `${API_URL}${yol}` : onbellegiAtlayanAdres(`${API_URL}${yol}`);
+    const yanit = await fetch(adres, { next: { revalidate: sure } });
+    if (!yanit.ok) {
+      throw new Error(`${yol} isteği ${yanit.status} döndü`);
+    }
+    return jsonOku(yanit, yol);
+  });
 }
 
 function dizi(veri: unknown): Ham[] {
@@ -281,7 +290,8 @@ const sehirVerisiGunluk = unstable_cache(
 /** Aynı anda en fazla bu kadar il için istek atılır; barındırma sunucusu bir anda yüzlerce istek almaz. */
 const ESZAMANLI_ISTEK = 8;
 
-async function sinirliEszamanli<T, R>(liste: T[], sinir: number, is: (x: T) => Promise<R>): Promise<R[]> {
+/** Listedeki işleri en çok `sinir` tanesi aynı anda çalışacak biçimde yürütür; sonuçların sırası korunur. */
+export async function sinirliEszamanli<T, R>(liste: T[], sinir: number, is: (x: T) => Promise<R>): Promise<R[]> {
   const sonuc = new Array<R>(liste.length);
   let sira = 0;
   const isci = async () => {
@@ -363,9 +373,10 @@ export const yerVerisi = unstable_cache(
     const etkinKategoriler = dizi(kategoriHam)
       .filter((k) => k?.slug && k?.name && (k.is_active === undefined || evet(k.is_active)))
       .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
-    // Kategori listeleri sırayla değil birlikte istenir; sıra korunur.
-    const listeler = await Promise.all(
-      etkinKategoriler.map((k) => getJson(`/places?city_id=${sehir.id}&category_slug=${encodeURIComponent(String(k.slug))}`))
+    // Kategori listeleri en çok dördü birlikte istenir; sıra korunur. Hepsi birden istenince derlemede API'ye bir anda
+    // yüzlerce istek gidiyordu (c120).
+    const listeler = await sinirliEszamanli(etkinKategoriler, 4, (k) =>
+      getJson(`/places?city_id=${sehir.id}&category_slug=${encodeURIComponent(String(k.slug))}`)
     );
     etkinKategoriler.forEach((k, i) => {
       const idler = dizi(listeler[i]).map((p) => Number(p.id)).filter((id) => yerIdleri.has(id));

@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { API_URL } from './site';
+import { axiosHtmlKorumasiEkle } from './apiHtmlKorumasi';
 
 const DIRECT_BASE_URL = API_URL;
 
@@ -11,23 +12,29 @@ const CLIENT_BASE_URL = typeof window !== 'undefined' ? '/api-proxy' : DIRECT_BA
  * Halka açık (Public) API istekleri için Axios Client
  * - Sunucu bileşenlerinde: doğrudan API
  * - İstemci bileşenlerinde: /api-proxy üzerinden (CORS koruması)
+ * - API JSON yerine HTML sayfası döndürürse bir kez yeniden dener, yine HTML ise hata verir (c120).
  */
-export const webPublicClient = axios.create({
-  baseURL: CLIENT_BASE_URL,
-  timeout: 15000,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});
+export const webPublicClient = axiosHtmlKorumasiEkle(
+  axios.create({
+    baseURL: CLIENT_BASE_URL,
+    timeout: 15000,
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  }),
+);
 
 /**
  * Sunucu tarafı için her zaman doğrudan API
  */
-export const getWebPrivateClient = (token?: string) => axios.create({
-  baseURL: DIRECT_BASE_URL,
-  timeout: 15000,
-  headers: {
-    'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  },
-});
+export const getWebPrivateClient = (token?: string) =>
+  axiosHtmlKorumasiEkle(
+    axios.create({
+      baseURL: DIRECT_BASE_URL,
+      timeout: 15000,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    }),
+  );

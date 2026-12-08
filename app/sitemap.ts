@@ -6,7 +6,7 @@ import { tumBlogYazilari } from '@/src/api/blogService';
 import { getAllDocsArticles } from '@/src/data/docs-data';
 import { SITE_URL } from '@/lib/site';
 import { isoZaman } from '@/lib/blogBolumleri';
-import { acikSehirVerileri, tumSehirler, yerVerisi, EN_AZ_YER } from '@/lib/sehirSayfalari';
+import { acikSehirVerileri, sinirliEszamanli, tumSehirler, yerVerisi, EN_AZ_YER } from '@/lib/sehirSayfalari';
 
 type Siklik = MetadataRoute.Sitemap[number]['changeFrequency'];
 
@@ -35,10 +35,14 @@ async function tumIsletmeler(): Promise<Array<Record<string, any>>> {
   return liste;
 }
 
-/** Gezilecek yerler sayfası olan illerin adresleri (en az EN_AZ_YER gösterilebilir yeri olanlar). */
+/**
+ * Gezilecek yerler sayfası olan illerin adresleri (en az EN_AZ_YER gösterilebilir yeri olanlar). İller en çok üçü
+ * birlikte okunur: her il birkaç istek attığı için hepsi birden istenince derlemede API'ye bir anda yüzlerce istek
+ * gidiyordu ve 8.12.2026'daki yayında yanıtlardan biri HTML geldi (c120).
+ */
 async function gezilecekYerSehirleri(): Promise<string[]> {
   const adaylar = (await tumSehirler()).filter((s) => s.yerSayisi >= EN_AZ_YER);
-  const veriler = await Promise.all(adaylar.map((s) => yerVerisi(s.slug)));
+  const veriler = await sinirliEszamanli(adaylar, 3, (s) => yerVerisi(s.slug));
   return adaylar.filter((_, i) => veriler[i] !== null).map((s) => s.slug);
 }
 

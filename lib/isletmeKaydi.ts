@@ -1,4 +1,5 @@
 import { API_URL } from './site';
+import { htmlGelirseYenidenDene, jsonOku } from './apiHtmlKorumasi';
 
 /**
  * Bir işletmenin sitedeki sayfalarının önbellek etiketi.
@@ -37,17 +38,20 @@ export async function isletmeKaydiniGetir(deger: string | number): Promise<any |
   const no = isletmeNumarasi(deger);
   if (no === null) return null;
 
-  const yanit = await fetch(`${API_URL}/businesses/${no}`, {
-    headers: { Accept: 'application/json' },
-    next: { tags: [isletmeEtiketi(no)] },
-    signal: AbortSignal.timeout(15000),
+  // API JSON yerine HTML sayfası döndürürse bir kez daha denenir, yine HTML ise hata fırlatılır (c120). İstek
+  // önbelleğe alınmadığı için ikinci deneme aynı adresi kullanır.
+  const veri = await htmlGelirseYenidenDene(async () => {
+    const yanit = await fetch(`${API_URL}/businesses/${no}`, {
+      headers: { Accept: 'application/json' },
+      next: { tags: [isletmeEtiketi(no)] },
+      signal: AbortSignal.timeout(15000),
+    });
+
+    if (yanit.status === 404) return null;
+    if (!yanit.ok) {
+      throw new Error(`İşletme ${no} alınamadı: API ${yanit.status} döndürdü.`);
+    }
+    return (await jsonOku(yanit, `/businesses/${no}`)) as Record<string, unknown> | null;
   });
-
-  if (yanit.status === 404) return null;
-  if (!yanit.ok) {
-    throw new Error(`İşletme ${no} alınamadı: API ${yanit.status} döndürdü.`);
-  }
-
-  const veri = await yanit.json();
   return veri && veri.success !== false && veri.name ? veri : null;
 }
