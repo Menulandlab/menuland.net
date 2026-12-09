@@ -61,6 +61,7 @@ import { tumGunAcik } from '@/lib/calismaSaati';
 import MenuAraclari from '@/components/isletme/MenuAraclari';
 import { SabitMenuListesi, GunlukMenuListesi } from '@/components/isletme/MenuListesi';
 import PaylasDugmesi from '@/components/isletme/PaylasDugmesi';
+import GoruntulenmeSayaci from '@/components/isletme/GoruntulenmeSayaci';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -799,6 +800,8 @@ export default async function BusinessDetail({ params }: PageProps) {
 
           {/* Yorumlar: liste sunucuda çizilir; yazma, silme ve bildirme giriş yapmış bireysel hesapla (26.11.2026). */}
           <YorumBolumu isletmeId={Number(business.id)} isletmeAdi={business.name} yorumlar={yorumlar} yazilabilir={!pasif} />
+          {/* Sayfa 3 saniye açık kalırsa admin istatistiğine 'Web sitesi' olarak bir kez sayılır (9.12.2026). */}
+          <GoruntulenmeSayaci isletmeId={Number(business.id)} />
         </div>
       </div>
 
