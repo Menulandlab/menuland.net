@@ -50,8 +50,11 @@ export const metadata: Metadata = {
   // Google AdSense site doğrulaması (meta etiketi yöntemi): ileride yeniden başvurmak için duruyor, çerez
   // kullanmaz ve AdSense betiği yüklenmez. Reklamlar 26.11.2026'dan beri Yandex'ten gelir ve betik yalnızca
   // ziyaretçi reklam çerezlerine onay verirse yüklenir (components/ReklamAlani.tsx).
+  // ChatGPT İşletme Merkezi site doğrulaması (10.12.2026, menulandapp hesabı): etiket ana sayfada kalıcı durur;
+  // kaldırılırsa OpenAI doğrulamayı yeniden yaptığında Menuland profilinin site bağlantısı düşebilir.
   other: {
     "google-adsense-account": ADSENSE_YAYINCI,
+    "business-profile-verification": "8hQPM3Z9_v8VaXwI9DOSCF_7qI8LR4ocd-PG1wtm-ok",
   },
   robots: {
     index: true,
