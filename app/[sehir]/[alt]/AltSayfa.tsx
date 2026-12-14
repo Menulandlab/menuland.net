@@ -3,6 +3,7 @@ import { cache } from 'react';
 import type React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { preconnect } from 'react-dom';
 import { MapPin, Utensils } from 'lucide-react';
 import {
   sehirVerisi,
@@ -111,6 +112,8 @@ export async function altSayfaMetadata(sehir: string, alt: string, no: number): 
 }
 
 export async function AltSayfa({ sehir, alt, no }: { sehir: string; alt: string; no: number }) {
+  // Kart fotoğrafları API sunucusundan gelir; ilk kartın fotoğrafı ilk ekranda olduğu için bağlantı HTML okunurken açılır.
+  preconnect('https://api.service.menuland.net');
   const [s, adlar] = await Promise.all([sayfayiBul(sehir, alt), sehirAdlari()]);
   if (!s) notFound();
   const toplamSayfa = sayfaSayisi(s);
@@ -302,8 +305,10 @@ export async function AltSayfa({ sehir, alt, no }: { sehir: string; alt: string;
           )}
           {baslik}
         </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-zinc-600">{giris}</p>
+        {/* Giriş tek paragraf (14.12.2026): iki paragraf ayrıyken telefonda ilk kartın fotoğrafı ilk ekrandaki en büyük öğe
+            oluyordu ve LCP fotoğrafın inmesini bekliyordu (yerel ölçüm 0,9 → 3,4 sn). Metin aynı. */}
         <p className="max-w-3xl text-sm leading-relaxed text-zinc-600">
+          {giris}{' '}
           {"Liste önce öne çıkan mekânlarla, sonra menüsü Menuland'de olanlarla başlar. Mekânın adına basarak adresini ve varsa güncel menüsünü görebilirsiniz."}
           {etiketVar && ' Kartlardaki “Menü”, “Rezervasyon” ve “Gel-Al” etiketleri, mekânın menüsünün ya da bu hizmetin Menuland üzerinden sunulduğunu gösterir.'}
         </p>
@@ -326,12 +331,12 @@ export async function AltSayfa({ sehir, alt, no }: { sehir: string; alt: string;
       {/* Uzun listede ilk 12 mekândan sonra bir reklam, listenin sonunda bir reklam (Yandex, 26.11.2026). */}
       {gosterilen.length > LISTE_ARASI + 3 ? (
         <>
-          <IsletmeIzgarasi isletmeler={gosterilen.slice(0, LISTE_ARASI)} ilceAdlari={veri.ilceAdlari} kategoriAdlari={kategoriAdlari} />
+          <IsletmeIzgarasi isletmeler={gosterilen.slice(0, LISTE_ARASI)} ilceAdlari={veri.ilceAdlari} kategoriAdlari={kategoriAdlari} oncelikliAdet={1} />
           <ReklamAlani yer="liste-orta" />
           <IsletmeIzgarasi isletmeler={gosterilen.slice(LISTE_ARASI)} ilceAdlari={veri.ilceAdlari} kategoriAdlari={kategoriAdlari} />
         </>
       ) : (
-        <IsletmeIzgarasi isletmeler={gosterilen} ilceAdlari={veri.ilceAdlari} kategoriAdlari={kategoriAdlari} />
+        <IsletmeIzgarasi isletmeler={gosterilen} ilceAdlari={veri.ilceAdlari} kategoriAdlari={kategoriAdlari} oncelikliAdet={1} />
       )}
 
       <ReklamAlani yer="liste-alti" />

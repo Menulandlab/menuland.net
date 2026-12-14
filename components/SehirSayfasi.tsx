@@ -29,19 +29,27 @@ export function GezintiIzi({ parcalar }: { parcalar: Array<{ ad: string; yol?: s
   );
 }
 
-/** İşletme kartları. Fiyat ve puan gösterilmez; etiketler yalnızca işletmenin Menuland'de açtığı hizmetleri söyler. */
+/**
+ * İşletme kartları. Fiyat ve puan gösterilmez; etiketler yalnızca işletmenin Menuland'de açtığı hizmetleri söyler.
+ *
+ * oncelikliAdet (14.12.2026): ilk kartların fotoğrafı tembel yüklenmez ve öncelikli istenir. Telefonda ilk kartın
+ * fotoğrafı ilk ekranda en büyük öğe (LCP) oluyor; tembel yüklemede Chrome ekranın 2500 piksel altına kadar bütün liste
+ * fotoğraflarını birlikte indirdiği için ilk fotoğraf 3,4 sn'de çiziliyordu (yerel ölçüm, telefon ayarları).
+ */
 export function IsletmeIzgarasi({
   isletmeler,
   ilceAdlari,
   kategoriAdlari,
+  oncelikliAdet = 0,
 }: {
   isletmeler: SehirIsletmesi[];
   ilceAdlari: Record<number, string>;
   kategoriAdlari: Record<number, string>;
+  oncelikliAdet?: number;
 }) {
   return (
     <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      {isletmeler.map((i) => {
+      {isletmeler.map((i, sira) => {
         const ilce = i.ilceId ? ilceAdlari[i.ilceId] : '';
         const kategoriler = i.kategoriIdleri.map((k) => kategoriAdlari[k]).filter(Boolean).slice(0, 3);
         return (
@@ -55,7 +63,9 @@ export function IsletmeIzgarasi({
                   <img
                     src={i.gorsel}
                     alt={i.ad}
-                    loading="lazy"
+                    loading={sira < oncelikliAdet ? 'eager' : 'lazy'}
+                    fetchPriority={sira < oncelikliAdet ? 'high' : undefined}
+                    decoding="async"
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 ) : (
