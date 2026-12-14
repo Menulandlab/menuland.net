@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useLocation } from '../context/LocationContext';
 import { useAuth } from '../context/AuthContext';
 import { useRef } from 'react';
-import { MapPin, ChevronDown, Building, Smartphone } from 'lucide-react';
+import { MapPin, ChevronDown, Building, Smartphone, LocateFixed } from 'lucide-react';
 
 export default function Header() {
   const { location, cities, districts, selectCity, selectDistrict } = useLocation();
@@ -161,6 +161,15 @@ export default function Header() {
               ✕
             </button>
           </div>
+
+          {/* Konum izniyle en yakın mekânlar (14.12.2026): izin /yakinimdaki sayfasında, düğmeye basınca istenir. */}
+          <Link
+            href="/yakinimdaki"
+            onClick={closeDialog}
+            className="flex items-center justify-center gap-2 rounded-xl border border-[#FF4D00] bg-white py-3 text-sm font-bold text-[#D63F00] transition-colors hover:bg-[#FFF4ED]"
+          >
+            <LocateFixed className="h-4 w-4" aria-hidden="true" /> Yakınımdaki mekânları göster
+          </Link>
 
           {/* Şehir */}
           <div className="flex flex-col gap-1.5">

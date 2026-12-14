@@ -164,6 +164,25 @@ export const tumSehirler = unstable_cache(
   { revalidate: YENILEME_SANIYE }
 );
 
+/** İl numarasından il adına; "Yakınımdaki mekânlar" kartlarında il adını yazmak için (81 il, küçük veri). */
+export async function sehirAdlari(): Promise<Record<number, string>> {
+  try {
+    return Object.fromEntries((await tumSehirler()).map((s) => [s.id, s.ad]));
+  } catch {
+    return {};
+  }
+}
+
+/** Liste kategorileri (GET /businesslistingcategories), numara ve adla. Günde bir yenilenir. */
+export const listeKategorileri = unstable_cache(
+  async (): Promise<Array<{ id: number; ad: string }>> =>
+    dizi(await getJson('/businesslistingcategories', 86400))
+      .filter((k) => k?.id && k?.name)
+      .map((k) => ({ id: Number(k.id), ad: String(k.name) })),
+  ['liste-kategorileri-v1'],
+  { revalidate: 86400 }
+);
+
 /** Açık iller (en az EN_AZ_ISLETME görünür işletmeli). */
 export async function acikSehirler(): Promise<Sehir[]> {
   return (await tumSehirler()).filter((s) => s.acik);
@@ -501,6 +520,71 @@ export async function kategorininSehirSayfalari(kategoriId: number): Promise<Arr
   } catch {
     return [];
   }
+}
+
+/**
+ * Şehir sayfasındaki kategori düğmelerinin sırası (14.12.2026). Önce ziyaretçinin en çok aradığı yemek türleri (Search
+ * Console: "<il> kahvaltı mekanları", "serpme kahvaltı", "tatlı mekanları", "akşam yemeği mekanları"), sonra kalanlar
+ * mekân sayısına göre; işletme türünü anlatan ama yemek türü olmayan kategoriler en sonda. Adlar API'deki liste
+ * kategorileriyle birebir eşleşir; listede olmayan kategori sayı sırasına girer.
+ */
+const ONDE_KATEGORILER = [
+  'Kahvaltı', 'Serpme Kahvaltı', 'Kahve', 'Kafe', 'Tatlı', 'Akşam Yemeği', 'Öğle Yemeği', 'Ev Yemekleri',
+  'Döner & Kebap', 'Lahmacun & Pide', 'Burger', 'Pizza', 'Balık Ürünler', 'Ocakbaşı', 'Izgara',
+];
+const SONDA_KATEGORILER = [
+  'Zincir Kahve Dükkanları', 'Franchising İşletmeler', 'Paket Servis', 'Gel-Al', 'Self Servis', 'Rezervasyon Gerekli',
+  'Sadece Hafta Sonu Açık',
+];
+
+export function kategorileriSirala<T extends { ad: string; sayi: number }>(kategoriler: T[]): T[] {
+  const sira = (k: T) => {
+    const on = ONDE_KATEGORILER.indexOf(k.ad);
+    if (on >= 0) return on;
+    return SONDA_KATEGORILER.includes(k.ad) ? 2000 : 1000;
+  };
+  return [...kategoriler].sort((a, b) => sira(a) - sira(b) || b.sayi - a.sayi || a.ad.localeCompare(b.ad, 'tr'));
+}
+
+/** Düğmelerde kısa ad: "Balık Ürünler" → "Balık". */
+export function kategoriKisaAdi(ad: string): string {
+  return ad === 'Balık Ürünler' ? 'Balık' : ad;
+}
+
+/**
+ * Kategori sayfalarının ziyaretçilerin aradığı sözlerle yazılan alt başlığı ve ilk sorusu (14.12.2026, Search Console
+ * 15.11–12.12: "istanbul kahvaltı mekanları", "bursa kahvaltı yerleri", "antalyada kahvaltı yapılacak yerler",
+ * "giresun akşam yemeği nerede yenir", "istanbul da 24 saat açık yerler"). Anahtar kategori adresi (slug).
+ * {il} il adı, {de} bulunma eki ('da, 'de, 'ta, 'te) ile değişir.
+ */
+export const KATEGORI_ARAMA_KALIPLARI: Record<string, { yerler: string; soru: string }> = {
+  kahvalti: { yerler: '{il}{de} kahvaltı yapılacak yerler', soru: '{il}{de} nerede kahvaltı yapılır?' },
+  'serpme-kahvalti': { yerler: '{il}{de} serpme kahvaltı yapılacak yerler', soru: '{il}{de} serpme kahvaltı nerede yapılır?' },
+  'koy-kahvaltisi': { yerler: '{il}{de} köy kahvaltısı yapılacak yerler', soru: '{il}{de} köy kahvaltısı nerede yapılır?' },
+  'brunch-mekanlari': { yerler: '{il}{de} brunch yapılacak yerler', soru: '{il}{de} nerede brunch yapılır?' },
+  'aksam-yemegi': { yerler: '{il}{de} akşam yemeği yenecek yerler', soru: '{il}{de} akşam yemeği nerede yenir?' },
+  'ogle-yemegi': { yerler: '{il}{de} öğle yemeği yenecek yerler', soru: '{il}{de} öğle yemeği nerede yenir?' },
+  tatli: { yerler: '{il}{de} tatlı yenecek yerler', soru: '{il}{de} tatlı nerede yenir?' },
+  kahve: { yerler: '{il}{de} kahve içilecek yerler', soru: '{il}{de} nerede kahve içilir?' },
+  kafe: { yerler: '{il}{de} oturulacak kafeler', soru: '{il}{de} hangi kafeler var?' },
+  'ev-yemekleri': { yerler: '{il}{de} ev yemeği yenecek yerler', soru: '{il}{de} ev yemeği nerede yenir?' },
+  ocakbasi: { yerler: '{il}{de} ocakbaşı yapan yerler', soru: '{il}{de} ocakbaşı nerede yenir?' },
+  'doner-kebap': { yerler: '{il}{de} döner ve kebap yenecek yerler', soru: '{il}{de} döner ve kebap nerede yenir?' },
+  'lahmacun-pide': { yerler: '{il}{de} pide ve lahmacun yenecek yerler', soru: '{il}{de} pide ve lahmacun nerede yenir?' },
+  'balik-urunler': { yerler: '{il}{de} balık yenecek yerler', soru: '{il}{de} balık nerede yenir?' },
+  burger: { yerler: '{il}{de} burger yenecek yerler', soru: '{il}{de} burger nerede yenir?' },
+  pizza: { yerler: '{il}{de} pizza yenecek yerler', soru: '{il}{de} pizza nerede yenir?' },
+  '24-saat-acik': { yerler: '{il}{de} 24 saat açık yerler', soru: '{il}{de} 7/24 açık mekânlar hangileri?' },
+  'canli-muzik': { yerler: '{il}{de} canlı müzik dinlenecek yerler', soru: '{il}{de} canlı müzik nerede dinlenir?' },
+  'sokak-lezzetleri': { yerler: '{il}{de} sokak lezzetleri yenecek yerler', soru: '{il}{de} sokak lezzetleri nerede yenir?' },
+  'sahil-mekanlari': { yerler: '{il}{de} sahildeki mekânlar', soru: '{il}{de} sahilde nereye gidilir?' },
+  'teras-manzarali': { yerler: '{il}{de} manzaralı mekânlar', soru: '{il}{de} manzaralı mekânlar hangileri?' },
+  'aileye-uygun': { yerler: '{il}{de} aileyle gidilecek yerler', soru: '{il}{de} aileyle nereye gidilir?' },
+};
+
+/** Kalıptaki {il} ve {de} yerlerini doldurur: "İstanbul'da kahvaltı yapılacak yerler". */
+export function kalibiDoldur(kalip: string, sehirAdi: string): string {
+  return kalip.replace('{il}', sehirAdi).replace('{de}', bulunmaEki(sehirAdi));
 }
 
 const KENDI_ISMI_YETEN = [

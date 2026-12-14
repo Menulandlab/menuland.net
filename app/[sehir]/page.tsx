@@ -6,8 +6,11 @@ import {
   tumSehirler,
   acikSehirler,
   sehirVerisi,
+  sehirAdlari,
   enYakinAcikSehir,
   kategoriBasligi,
+  kategoriKisaAdi,
+  kategorileriSirala,
   bulunmaEki,
   ayrilmaEki,
   listeHalinde,
@@ -15,7 +18,9 @@ import {
 } from '@/lib/sehirSayfalari';
 import { SITE_URL, DEFAULT_OG_IMAGE, jsonLd } from '@/lib/site';
 import { getBusinessUrl } from '@/lib/utils';
-import { GezintiIzi, IsletmeIzgarasi, BaglantiCipleri, EkosistemBolumu, SehirYakinda } from '@/components/SehirSayfasi';
+import { GezintiIzi, IsletmeIzgarasi, EkosistemBolumu, SehirYakinda } from '@/components/SehirSayfasi';
+import SadeCipler from '@/components/SadeCipler';
+import YakinimdakiListe from '@/components/yakin/YakinimdakiListe';
 import ReklamAlani from '@/components/ReklamAlani';
 
 // İl sayfası: açık illerde ilçe ve kategori sayfalarına giden ana sayfa, diğer illerde "yakında" sayfası.
@@ -76,7 +81,7 @@ export default async function SehirSayfasi({ params }: PageProps) {
     return <SehirYakinda sehir={sehir} enYakin={enYakin} acikSehirler={aciklar} />;
   }
 
-  const veri = await sehirVerisi(slug).catch(() => null);
+  const [veri, adlar] = await Promise.all([sehirVerisi(slug).catch(() => null), sehirAdlari()]);
   if (!veri) notFound();
 
   const ad = veri.sehir.ad;
@@ -134,14 +139,25 @@ export default async function SehirSayfasi({ params }: PageProps) {
         </p>
       </header>
 
-      <BaglantiCipleri
-        baslik={`${ad} ilçeleri`}
-        baglantilar={veri.ilceler.map((d) => ({ ad: `${d.ad} Mekanları`, yol: `${yol}/${d.slug}`, sayi: d.sayi }))}
+      {/* Konum izniyle en yakın mekânlar (14.12.2026); liste düğmeye basınca bu alanda açılır. */}
+      <YakinimdakiListe gorunum="serit" sehirAdlari={adlar} />
+
+      {/* Kategoriler ve ilçeler ayrı, sade düğmelerle (14.12.2026); önce aranan yemek türleri. */}
+      <SadeCipler
+        baslik={`${ad}${bulunmaEki(ad)} ne yemek istersiniz?`}
+        cipler={kategorileriSirala(veri.kategoriler).map((k) => ({
+          ad: kategoriKisaAdi(k.ad),
+          yol: `${yol}/${k.slug}`,
+          sayi: k.sayi,
+          uzunAd: kategoriBasligi(ad, k.ad),
+        }))}
+        ilkGosterilen={12}
       />
 
-      <BaglantiCipleri
-        baslik={`${ad} için kategoriler`}
-        baglantilar={veri.kategoriler.map((k) => ({ ad: kategoriBasligi(ad, k.ad), yol: `${yol}/${k.slug}`, sayi: k.sayi }))}
+      <SadeCipler
+        baslik={`${ad} ilçeleri`}
+        cipler={veri.ilceler.map((d) => ({ ad: d.ad, yol: `${yol}/${d.slug}`, sayi: d.sayi, uzunAd: `${d.ad} Mekanları` }))}
+        ilkGosterilen={12}
       />
 
       {secki.length > 0 && (

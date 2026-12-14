@@ -38,6 +38,7 @@ export default function PrivacyPage() {
           </p>
           <ul className="list-disc pl-5 space-y-2">
             <li><strong>Konum Bilgisi:</strong> Size en yakın restoranları, popüler mekanları ve kültürel etkinlikleri gösterebilmemiz için konum seçiminize (şehir/ilçe) izin vermeniz halinde lokasyon verileriniz işlenir.</li>
+            <li><strong>Web Sitesinde &quot;Yakınımdaki Mekânlar&quot;:</strong> Bu özellik yalnızca ilgili düğmeye bastığınızda ve tarayıcınız sorduğunda izin verirseniz konumunuzu kullanır. Tam konumunuz tarayıcınızda kalır; en yakın işletmeleri bulmak için sunucumuza yalnızca yaklaşık bölgeniz (yaklaşık 1 km&apos;ye yuvarlanmış koordinat) gönderilir. Konumunuz hesabınızla eşleştirilmez ve bu amaçla saklanmaz. İzni istediğiniz zaman tarayıcı ayarlarınızdan geri alabilirsiniz.</li>
             <li><strong>Çerezler (Cookies):</strong> Dil seçiminiz, konum tercihiniz ve tarayıcı oturumlarınızın stabil çalışması için temel çerezler kullanılır.</li>
             <li><strong>Kullanım Analitiği:</strong> Yalnızca çerez tercihlerinden onay vermeniz hâlinde, sitenin nasıl kullanıldığını anlamak için Google Analytics ile sayfa ziyaret istatistikleri toplanır.</li>
             <li><strong>Reklam:</strong> Yalnızca çerez tercihlerinden onay vermeniz hâlinde, Yandex Reklam Ağı reklamları gösterilir. Ayrıntılar 4. bölümdedir.</li>

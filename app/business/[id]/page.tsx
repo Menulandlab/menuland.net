@@ -59,7 +59,7 @@ import IsletmeGalerisi from '@/components/isletme/IsletmeGalerisi';
 import { AcikDurumu, HaftalikSaatler, type CalismaGunuOzet } from '@/components/isletme/CalismaSaatleri';
 import { tumGunAcik } from '@/lib/calismaSaati';
 import MenuAraclari from '@/components/isletme/MenuAraclari';
-import { SabitMenuListesi, GunlukMenuListesi } from '@/components/isletme/MenuListesi';
+import { SabitMenuListesi, GunlukMenuListesi, MenuBetiksizGorunum } from '@/components/isletme/MenuListesi';
 import PaylasDugmesi from '@/components/isletme/PaylasDugmesi';
 import GoruntulenmeSayaci from '@/components/isletme/GoruntulenmeSayaci';
 
@@ -594,12 +594,15 @@ export default async function BusinessDetail({ params }: PageProps) {
                 <p className="-mt-1 text-sm text-zinc-500">
                   {menuKategorileri.length} kategori · {urunSayisi} ürün
                 </p>
+                <MenuBetiksizGorunum />
                 <MenuAraclari
                   listeId="menu-listesi"
-                  kategoriler={menuKategorileri.map((k) => ({ id: k.id, ad: k.ad }))}
+                  kategoriler={menuKategorileri.map((k) => ({ id: k.id, ad: k.ad, sayi: k.urunler.length }))}
+                  toplamUrun={urunSayisi}
                   aramaAcik={urunSayisi >= 12}
-                />
-                <SabitMenuListesi id="menu-listesi" kategoriler={menuKategorileri} />
+                >
+                  <SabitMenuListesi id="menu-listesi" kategoriler={menuKategorileri} />
+                </MenuAraclari>
               </>
             )}
 
@@ -608,7 +611,10 @@ export default async function BusinessDetail({ params }: PageProps) {
                 <p className="-mt-1 text-sm text-zinc-500">
                   {gunlukMenuTarihi ? `${gunlukMenuTarihi} tarihli günlük menü` : 'Günlük menü'} · {gunlukUrunler.length} ürün
                 </p>
-                <GunlukMenuListesi id="menu-listesi" urunler={gunlukUrunler} />
+                <MenuBetiksizGorunum />
+                <MenuAraclari listeId="menu-listesi" kategoriler={[]} toplamUrun={gunlukUrunler.length} aramaAcik={gunlukUrunler.length >= 12}>
+                  <GunlukMenuListesi id="menu-listesi" urunler={gunlukUrunler} />
+                </MenuAraclari>
               </>
             )}
 

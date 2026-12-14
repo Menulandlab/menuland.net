@@ -6,7 +6,12 @@ import { notFound } from 'next/navigation';
 import { MapPin, Utensils } from 'lucide-react';
 import {
   sehirVerisi,
+  sehirAdlari,
   kategoriBasligi,
+  kategoriKisaAdi,
+  kategorileriSirala,
+  kalibiDoldur,
+  KATEGORI_ARAMA_KALIPLARI,
   bulunmaEki,
   listeHalinde,
   type SehirVerisi,
@@ -16,7 +21,9 @@ import {
 } from '@/lib/sehirSayfalari';
 import { SITE_URL, DEFAULT_OG_IMAGE, jsonLd, kisalt } from '@/lib/site';
 import { getBusinessUrl } from '@/lib/utils';
-import { GezintiIzi, IsletmeIzgarasi, BaglantiCipleri, EkosistemBolumu, SikSorulanlar, IsletmeAdlari } from '@/components/SehirSayfasi';
+import { GezintiIzi, IsletmeIzgarasi, EkosistemBolumu, SikSorulanlar, IsletmeAdlari } from '@/components/SehirSayfasi';
+import SadeCipler from '@/components/SadeCipler';
+import YakinimdakiListe from '@/components/yakin/YakinimdakiListe';
 import ReklamAlani from '@/components/ReklamAlani';
 
 /** Liste içi reklam bu kadar mekândan sonra girer (12: iki ve üç sütunlu ızgarada satır tam kalır). */
@@ -104,7 +111,7 @@ export async function altSayfaMetadata(sehir: string, alt: string, no: number): 
 }
 
 export async function AltSayfa({ sehir, alt, no }: { sehir: string; alt: string; no: number }) {
-  const s = await sayfayiBul(sehir, alt);
+  const [s, adlar] = await Promise.all([sayfayiBul(sehir, alt), sehirAdlari()]);
   if (!s) notFound();
   const toplamSayfa = sayfaSayisi(s);
   // Var olmayan sayfa numarası gerçek 404 olur (boş sayfa dizine girmesin).
@@ -136,15 +143,20 @@ export async function AltSayfa({ sehir, alt, no }: { sehir: string; alt: string;
   } else {
     const sayilar = new Map<number, number>();
     for (const i of isletmeler) if (i.ilceId) sayilar.set(i.ilceId, (sayilar.get(i.ilceId) || 0) + 1);
-    const dagilim = [...sayilar.entries()]
+    const tumDagilim = [...sayilar.entries()]
       .filter(([d]) => veri.ilceAdlari[d])
       .sort((a, b) => b[1] - a[1] || veri.ilceAdlari[a[0]].localeCompare(veri.ilceAdlari[b[0]], 'tr'))
       .map(([d, n]) => `${veri.ilceAdlari[d]} (${n})`);
+    // Giriş metninde en çok mekânı olan 10 ilçe; kalanların sayısı söylenir (14.12.2026, telefonda liste aşağı itilmesin).
+    const dagilim = tumDagilim.length > 12 ? [...tumDagilim.slice(0, 10), `${tumDagilim.length - 10} ilçe daha`] : tumDagilim;
     giris = `Menuland'de ${sehirAdi}${bulunmaEki(sehirAdi)} “${s.kategori.ad}” kategorisinde ${isletmeler.length} mekân listeleniyor.${
       dagilim.length > 0 ? ` İlçelere göre: ${listeHalinde(dagilim)}.` : ''
     }`;
   }
   const etiketVar = gosterilen.some((i) => i.menulu || i.rezervasyon || i.gelAl);
+  // Ziyaretçinin aradığı sözlerle alt başlık ve ilk soru (14.12.2026, lib/sehirSayfalari.ts KATEGORI_ARAMA_KALIPLARI).
+  const kalip = s.tur === 'kategori' ? KATEGORI_ARAMA_KALIPLARI[s.kategori.slug] : undefined;
+  const listeBasligi = kalip ? kalibiDoldur(kalip.yerler, sehirAdi) : null;
 
   // Sayfanın verisinden sorular ve cevaplar (24.11.2026); verisi olmayan soru gösterilmez.
   const menulular = isletmeler.filter((i) => i.menulu);
@@ -152,6 +164,26 @@ export async function AltSayfa({ sehir, alt, no }: { sehir: string; alt: string;
   const gelAllilar = isletmeler.filter((i) => i.gelAl);
   const kimler = s.tur === 'ilce' ? `${s.ilce.ad} mekânları` : baslik;
   const sorular: Array<{ soru: string; cevap: React.ReactNode }> = [];
+  if (kalip && s.tur === 'kategori') {
+    const ilceSayilari = new Map<number, number>();
+    for (const i of isletmeler) if (i.ilceId) ilceSayilari.set(i.ilceId, (ilceSayilari.get(i.ilceId) || 0) + 1);
+    const enCokIlceler = [...ilceSayilari.entries()]
+      .filter(([d]) => veri.ilceAdlari[d])
+      .sort((a, b) => b[1] - a[1] || veri.ilceAdlari[a[0]].localeCompare(veri.ilceAdlari[b[0]], 'tr'))
+      .slice(0, 3)
+      .map(([d, n]) => `${veri.ilceAdlari[d]} (${n})`);
+    sorular.push({
+      soru: kalibiDoldur(kalip.soru, sehirAdi),
+      cevap: (
+        <>
+          {`Menuland'de ${sehirAdi}${bulunmaEki(sehirAdi)} “${s.kategori.ad}” kategorisinde ${isletmeler.length} mekân var. Listenin başındakiler: `}
+          <IsletmeAdlari isletmeler={isletmeler.slice(0, 5)} enCok={5} />
+          {enCokIlceler.length > 1 ? ` En çok mekân ${listeHalinde(enCokIlceler)} ilçelerinde.` : ''}
+          {' Konumunuza en yakın olanları görmek için sayfanın başındaki “Yakınımdaki” düğmesini kullanabilirsiniz.'}
+        </>
+      ),
+    });
+  }
   if (s.tur === 'kategori') {
     const ilceSayilari = new Map<number, number>();
     for (const i of isletmeler) if (i.ilceId) ilceSayilari.set(i.ilceId, (ilceSayilari.get(i.ilceId) || 0) + 1);
@@ -251,11 +283,10 @@ export async function AltSayfa({ sehir, alt, no }: { sehir: string; alt: string;
 
   const digerIlceler = veri.ilceler
     .filter((d) => !(s.tur === 'ilce' && d.id === s.ilce.id))
-    .map((d) => ({ ad: `${d.ad} Mekanları`, yol: `${sehirYolu}/${d.slug}`, sayi: d.sayi }));
-  const kategoriBaglantilari = veri.kategoriler
+    .map((d) => ({ ad: d.ad, yol: `${sehirYolu}/${d.slug}`, sayi: d.sayi, uzunAd: `${d.ad} Mekanları` }));
+  const kategoriBaglantilari = kategorileriSirala(veri.kategoriler)
     .filter((k) => !(s.tur === 'kategori' && k.id === s.kategori.id))
-    .slice(0, 24)
-    .map((k) => ({ ad: kategoriBasligi(sehirAdi, k.ad), yol: `${sehirYolu}/${k.slug}`, sayi: k.sayi }));
+    .map((k) => ({ ad: kategoriKisaAdi(k.ad), yol: `${sehirYolu}/${k.slug}`, sayi: k.sayi, uzunAd: kategoriBasligi(sehirAdi, k.ad) }));
 
   return (
     <div className="flex flex-col gap-10 py-4">
@@ -277,6 +308,20 @@ export async function AltSayfa({ sehir, alt, no }: { sehir: string; alt: string;
           {etiketVar && ' Kartlardaki “Menü”, “Rezervasyon” ve “Gel-Al” etiketleri, mekânın menüsünün ya da bu hizmetin Menuland üzerinden sunulduğunu gösterir.'}
         </p>
       </header>
+
+      {/* Konum izniyle en yakın mekânlar (14.12.2026); kategori sayfasında yalnızca o kategori. */}
+      <YakinimdakiListe
+        gorunum="serit"
+        sabitKategori={s.tur === 'kategori' ? { id: s.kategori.id, ad: s.kategori.ad } : null}
+        sehirAdlari={adlar}
+      />
+
+      {listeBasligi && (
+        <h2 className="-mb-4 text-xl font-black tracking-tight text-zinc-900">
+          {listeBasligi.charAt(0).toLocaleUpperCase('tr') + listeBasligi.slice(1)}
+          {no > 1 ? ` · Sayfa ${no}` : ''}
+        </h2>
+      )}
 
       {/* Uzun listede ilk 12 mekândan sonra bir reklam, listenin sonunda bir reklam (Yandex, 26.11.2026). */}
       {gosterilen.length > LISTE_ARASI + 3 ? (
@@ -311,13 +356,13 @@ export async function AltSayfa({ sehir, alt, no }: { sehir: string; alt: string;
 
       {s.tur === 'kategori' ? (
         <>
-          <BaglantiCipleri baslik={`${sehirAdi} ilçeleri`} baglantilar={digerIlceler} />
-          <BaglantiCipleri baslik={`${sehirAdi}${bulunmaEki(sehirAdi)} diğer kategoriler`} baglantilar={kategoriBaglantilari} />
+          <SadeCipler baslik={`${sehirAdi}${bulunmaEki(sehirAdi)} diğer kategoriler`} cipler={kategoriBaglantilari} />
+          <SadeCipler baslik={`${sehirAdi} ilçeleri`} cipler={digerIlceler} />
         </>
       ) : (
         <>
-          <BaglantiCipleri baslik={`${sehirAdi} için kategoriler`} baglantilar={kategoriBaglantilari} />
-          <BaglantiCipleri baslik="Diğer ilçeler" baglantilar={digerIlceler} />
+          <SadeCipler baslik={`${sehirAdi}${bulunmaEki(sehirAdi)} ne yemek istersiniz?`} cipler={kategoriBaglantilari} />
+          <SadeCipler baslik="Diğer ilçeler" cipler={digerIlceler} />
         </>
       )}
 

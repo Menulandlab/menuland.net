@@ -2,7 +2,7 @@ import { getBusinesses, getBusinessListingCategories } from '@/src/api/businessS
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { preconnect } from 'react-dom';
-import { Search, ArrowUpRight } from 'lucide-react';
+import { Search, ArrowUpRight, LocateFixed } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getCategoryUrl } from '../lib/utils';
 import { sonBlogYazilari } from '@/lib/anaSayfaBlog';
@@ -17,7 +17,9 @@ import {
   KARUSEL_ADEDI,
   SIRA_ADEDI,
   type AnaSayfaHamIsletmesi,
+  SIK_ARANAN_LISTELER,
 } from '@/lib/anaSayfa';
+import SadeCipler from '@/components/SadeCipler';
 import ReklamAlani from '@/components/ReklamAlani';
 import CizgiliEtiket from '@/components/blog/CizgiliEtiket';
 import YaziKarti from '@/components/blog/YaziKarti';
@@ -106,6 +108,8 @@ export default async function Home() {
   const hizliKategoriler = kategorileriSec(categories, HIZLI_KATEGORI_ADLARI);
   const dizinKategorileri = kategorileriSec(categories, DIZIN_KATEGORI_ADLARI);
   const sehirler = dizindekiSehirler(iller);
+  const acikIlSluglari = new Set(iller.filter((s) => s.acik).map((s) => s.slug));
+  const sikArananlar = SIK_ARANAN_LISTELER.filter((l) => acikIlSluglari.has(l.yol.split('/')[1]));
   const yerAdi = districtName || cityName;
   const isletmeYok = karusel.length === 0 && sira.length === 0;
 
@@ -177,6 +181,14 @@ export default async function Home() {
             </button>
           </form>
 
+          {/* Konum izniyle en yakın mekânlar (14.12.2026); izin /yakinimdaki sayfasında düğmeye basınca istenir. */}
+          <Link
+            href="/yakinimdaki"
+            className="inline-flex w-fit items-center gap-2 rounded-sm text-sm font-bold text-[#D63F00] transition-colors hover:text-[#AD3300] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF4D00]"
+          >
+            <LocateFixed className="h-4 w-4" aria-hidden="true" /> Yakınımdaki mekânları göster
+          </Link>
+
           {hizliKategoriler.length > 0 && (
             <nav aria-label="Kategoriler" className="flex flex-wrap items-baseline gap-x-3 gap-y-2 text-sm">
               <span className="font-semibold text-zinc-500">Kategoriler:</span>
@@ -239,6 +251,11 @@ export default async function Home() {
             ))}
           </ul>
         </section>
+      )}
+
+      {/* Google'da en çok aranan il × kategori listeleri (14.12.2026, lib/anaSayfa.ts) */}
+      {sikArananlar.length > 0 && (
+        <SadeCipler baslik="Sık aranan listeler" cipler={sikArananlar} ilkGosterilen={8} />
       )}
 
       {/* Yeni eklenen mekanlar (öne çıkanlar karuselde) */}

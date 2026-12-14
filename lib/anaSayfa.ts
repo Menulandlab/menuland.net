@@ -47,6 +47,29 @@ export const DIZINDEKI_SEHIR_ADEDI = 12;
  * eşleştirilir; yönetim panelinden adı değişen ya da silinen kategori sessizce atlanır.
  */
 export const HIZLI_KATEGORI_ADLARI = ['Kahvaltı', 'Burger', 'Pizza', 'Döner & Kebap', 'Kahve', 'Tatlı'];
+
+/**
+ * Ana sayfadaki "Sık aranan listeler" (14.12.2026): Google'da en çok aranan il × kategori listelerine bağlantı (Search
+ * Console 15.11–12.12: "istanbul kahvaltı mekanları", "bursa kahvaltı mekanları", "antalya kahvaltı mekanları"…).
+ * Hepsi 14.12'de canlıda 200 döndü. Yalnızca il açıksa gösterilir; kategori sayfası ilin verisinden üretildiği için ana
+ * sayfa ayrıca il verisi okumaz (her istekte büyük önbellek okuması olmasın).
+ */
+export const SIK_ARANAN_LISTELER: Array<{ ad: string; yol: string }> = [
+  { ad: 'İstanbul kahvaltı mekanları', yol: '/istanbul/kahvalti' },
+  { ad: 'Bursa kahvaltı mekanları', yol: '/bursa/kahvalti' },
+  { ad: 'Antalya kahvaltı mekanları', yol: '/antalya/kahvalti' },
+  { ad: 'Ankara kahvaltı mekanları', yol: '/ankara/kahvalti' },
+  { ad: 'İzmir kahvaltı mekanları', yol: '/izmir/kahvalti' },
+  { ad: 'Samsun kahvaltı mekanları', yol: '/samsun/kahvalti' },
+  { ad: 'Ordu kahvaltı mekanları', yol: '/ordu/kahvalti' },
+  { ad: 'Trabzon kahvaltı mekanları', yol: '/trabzon/kahvalti' },
+  { ad: 'Konya kahvaltı mekanları', yol: '/konya/kahvalti' },
+  { ad: 'İstanbul serpme kahvaltı', yol: '/istanbul/serpme-kahvalti' },
+  { ad: 'İstanbul tatlı mekanları', yol: '/istanbul/tatli' },
+  { ad: 'Ankara akşam yemeği mekanları', yol: '/ankara/aksam-yemegi' },
+  { ad: 'İstanbul 24 saat açık mekanlar', yol: '/istanbul/24-saat-acik' },
+  { ad: 'Ankara kafeler', yol: '/ankara/kafe' },
+];
 export const DIZIN_KATEGORI_ADLARI = [
   'Kahvaltı',
   'Burger',

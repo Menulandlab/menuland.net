@@ -66,6 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ['/all-businesses', 'daily', 0.9],
     ['/all-categories', 'weekly', 0.8],
     ['/sehirler', 'weekly', 0.85],
+    ['/yakinimdaki', 'weekly', 0.8],
     ['/docs', 'weekly', 0.9],
     ['/hakkimizda', 'monthly', 0.5],
     ['/iletisim', 'monthly', 0.5],

@@ -10,6 +10,7 @@ const BAGLANTI = 'text-zinc-600 hover:text-[#FF4D00] transition-colors';
 const KESFET: Array<{ ad: string; yol: string }> = [
   { ad: 'Şehrini Keşfet', yol: '/kesfet' },
   { ad: 'Şehirler', yol: '/sehirler' },
+  { ad: 'Yakınımdaki Mekanlar', yol: '/yakinimdaki' },
   { ad: 'Tüm Restoran ve Kafeler', yol: '/all-businesses' },
   { ad: 'Kategoriler', yol: '/all-categories' },
   { ad: 'Blog', yol: '/blog' },
