@@ -45,17 +45,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!profile) {
     return {
-      title: 'Kullanıcı Bulunamadı | Menuland',
+      title: 'Kullanıcı bulunamadı',
       description: 'Menuland lezzet ve mekan keşif platformu.',
     };
   }
 
-  const name = profile.name || username;
-  const handle = profile.username ? `@${profile.username}` : '';
-  const title = `${name} (${handle}) | Menuland Lezzet Profili`;
-  const desc = profile.bio 
-    ? `${profile.bio} — ${name}'in Menuland üzerindeki lezzet profili, favori mekanları ve gurme yorumları.`
-    : `${name}'in Menuland üzerindeki lezzet profili, favori mekanları ve gurme değerlendirmeleri.`;
+  // k32 (c104, 19.12.2026): başkalarına ad soyad gösterilmez; sayfa yalnızca kullanıcı adını kullanır.
+  const handle = `@${profile.username || username}`;
+  const title = `${handle} lezzet profili`; // kök düzen sonuna " | Menuland" ekler
+  const desc = profile.bio
+    ? `${profile.bio} — ${handle} kullanıcısının Menuland'deki lezzet profili, favori işletmeleri ve yorumları.`
+    : `${handle} kullanıcısının Menuland'deki lezzet profili, favori işletmeleri ve yorumları.`;
 
   return {
     title,
@@ -65,7 +65,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description: desc,
       url: `https://www.menuland.net/u/${encodeURIComponent(username)}`,
       siteName: 'Menuland',
-      images: profile.avatar ? [{ url: profile.avatar, width: 800, height: 800, alt: name }] : undefined,
+      images: profile.avatar ? [{ url: profile.avatar, width: 800, height: 800, alt: handle }] : undefined,
       type: 'profile',
     },
     twitter: {
@@ -114,6 +114,8 @@ export default async function UserPublicProfilePage({ params }: PageProps) {
   const favorites = Array.isArray(profile.favorites) ? profile.favorites : [];
   const badges = Array.isArray(profile.badges) ? profile.badges : [];
   const appDeepLink = `menuland://user/${profile.id}`;
+  // k32 (c104): başlıkta ve görsel metinlerinde ad soyad yerine kullanıcı adı.
+  const kullaniciAdi: string = profile.username || username;
 
   return (
     <div className="min-h-screen bg-zinc-50/60 pb-20">
@@ -158,7 +160,7 @@ export default async function UserPublicProfilePage({ params }: PageProps) {
                 <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-4 border-orange-50 shadow-md">
                   <Image
                     src={profile.avatar}
-                    alt={profile.name}
+                    alt={`@${kullaniciAdi} profil fotoğrafı`}
                     width={112}
                     height={112}
                     className="w-full h-full object-cover"
@@ -166,7 +168,7 @@ export default async function UserPublicProfilePage({ params }: PageProps) {
                 </div>
               ) : (
                 <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-orange-400 to-[#FF4D00] flex items-center justify-center text-white text-3xl font-black shadow-md border-4 border-orange-50">
-                  {profile.name?.charAt(0)?.toUpperCase() || 'M'}
+                  {kullaniciAdi.charAt(0).toLocaleUpperCase('tr-TR') || 'M'}
                 </div>
               )}
               <div className="absolute -bottom-1 -right-1 bg-white p-1 rounded-full shadow-sm">
@@ -180,13 +182,8 @@ export default async function UserPublicProfilePage({ params }: PageProps) {
             <div className="flex-1 text-center sm:text-left">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1.5">
                 <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 tracking-tight">
-                  {profile.name}
+                  @{kullaniciAdi}
                 </h1>
-                {profile.username && (
-                  <span className="text-zinc-500 font-semibold text-sm">
-                    @{profile.username}
-                  </span>
-                )}
               </div>
 
               {/* ROZET & SEVİYE */}
