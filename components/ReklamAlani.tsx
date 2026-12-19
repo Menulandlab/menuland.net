@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useCerezTercihi } from '../lib/cerezTercihi';
-import { REKLAM_YERLERI, yandexReklaminiCiz, yeniKutuKimligi, type ReklamYeri, type YandexHata } from '../lib/reklam';
+import { KENDI_REKLAM_YERLERI, REKLAM_YERLERI, yandexReklaminiCiz, yeniKutuKimligi, type ReklamYeri, type YandexHata } from '../lib/reklam';
+import KendiReklamimiz from './KendiReklamimiz';
 
 interface ReklamAlaniProps {
   yer: ReklamYeri;
@@ -18,8 +19,11 @@ interface ReklamAlaniProps {
 }
 
 /**
- * Yandex reklam kutusu. Kutu yalnızca ziyaretçi reklam çerezlerine onay verdiyse çizilir; aksi hâlde sayfada hiç
- * yer kaplamaz ve Yandex betiği yüklenmez. Yandex reklam bulamazsa ya da blok yüklenemezse kutu kaldırılır.
+ * Reklam yeri. Yandex kutusu yalnızca ziyaretçi reklam çerezlerine onay verdiyse çizilir; Yandex betiği ancak o zaman
+ * yüklenir (KVKK çerez rehberi reklam çerezleri için açık rıza ister; onay penceresi bu yüzden kaldırılmaz, k103).
+ * Onay vermeyen ya da henüz seçim yapmayan ziyaretçi, KENDI_REKLAM_YERLERI'ndeki yerlerde (sayfa başına bir yer)
+ * Menuland'in kendi reklamını görür (uygulama tanıtımı, çerezsiz); diğer yerler ona boş kalır. Yandex reklam bulamazsa
+ * ya da blok yüklenemezse o yerlerde kutunun yerine de kendi reklamımız gelir.
  * Sayfa değişince (aynı türden başka bir işletmeye geçince de) kutu yeniden kurulur ve yeni reklam istenir.
  */
 export default function ReklamAlani({ yer, className = '', yalnizGenisEkran = false }: ReklamAlaniProps) {
@@ -35,9 +39,20 @@ export default function ReklamAlani({ yer, className = '', yalnizGenisEkran = fa
     return () => sorgu.removeEventListener('change', guncelle);
   }, [yalnizGenisEkran]);
 
-  if (tercih?.reklam !== true || (yalnizGenisEkran && !genis)) return null;
-  // Anahtar sayfa adresi: başka bir sayfaya geçilince kutu sıfırdan kurulur.
-  return <ReklamKutusu key={`${yol}-${yer}`} yer={yer} className={className} />;
+  if (tercih?.reklam === true && (!yalnizGenisEkran || genis)) {
+    // Anahtar sayfa adresi: başka bir sayfaya geçilince kutu sıfırdan kurulur.
+    return <ReklamKutusu key={`${yol}-${yer}`} yer={yer} className={className} />;
+  }
+  if (!KENDI_REKLAM_YERLERI.has(yer)) return null;
+  // Sunucuda ve ilk boyamada da bu çizilir; telefonda ilk ekrana düşen yerler yalnızca CSS ile gizlenir.
+  if (yalnizGenisEkran) {
+    return (
+      <div className={`hidden w-full lg:block ${className}`}>
+        <KendiReklamimiz yer={yer} />
+      </div>
+    );
+  }
+  return <KendiReklamimiz yer={yer} className={className} />;
 }
 
 type Durum = 'bekliyor' | 'dolu' | 'bos';
@@ -47,7 +62,6 @@ function ReklamKutusu({ yer, className }: { yer: ReklamYeri; className: string }
   // Kimlik ilk çizimde bir kez üretilir ve kutu yaşadıkça değişmez.
   const [kutuKimligi] = useState(() => yeniKutuKimligi(blok));
   const [durum, setDurum] = useState<Durum>('bekliyor');
-  const [hataKodu, setHataKodu] = useState<string | null>(null);
   const istendi = useRef(false);
 
   useEffect(() => {
@@ -61,19 +75,14 @@ function ReklamKutusu({ yer, className }: { yer: ReklamYeri; className: string }
         reklamYok: () => setDurum('bos'),
         hata: (h: YandexHata) => {
           // "warning" türü (ör. kutu o an görünmüyor) reklamı engellemez; yalnızca "error" kutuyu kaldırır.
-          if (h.type === 'error') {
-            setHataKodu(h.code || 'HATA');
-            setDurum('bos');
-          }
+          if (h.type === 'error') setDurum('bos');
         },
       },
     );
   }, [blok, kutuKimligi, raporNo]);
 
-  // Yerel denemede ve önizleme adreslerinde Yandex "WRONG_DOMAIN" döner; kutunun yerini görebilmek için boş kutu
-  // burada kaldırılmaz, nedeniyle birlikte gösterilir. menuland.net'te boş kutu hiç görünmez.
-  const deneme = typeof window !== 'undefined' && !/(^|\.)menuland\.net$/.test(window.location.hostname);
-  if (durum === 'bos' && !deneme) return null;
+  // Yandex reklam vermediyse (yerel denemede ve önizleme adreslerinde "WRONG_DOMAIN" de buraya düşer) yer boş kalmaz.
+  if (durum === 'bos') return KENDI_REKLAM_YERLERI.has(yer) ? <KendiReklamimiz yer={yer} className={className} /> : null;
 
   return (
     <aside
@@ -83,14 +92,8 @@ function ReklamKutusu({ yer, className }: { yer: ReklamYeri; className: string }
       className={`flex w-full flex-col overflow-hidden rounded-2xl border border-gray-100 bg-zinc-50/50 p-3 ${className}`}
     >
       <span className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Reklam</span>
-      {durum === 'bos' ? (
-        <p className="px-1 py-6 text-center text-xs text-zinc-400">
-          {`Deneme: Yandex bu adreste reklam vermedi${hataKodu ? ` (${hataKodu})` : ''}.`}
-        </p>
-      ) : (
-        // Yandex en az 160 × 50 piksellik kutu istiyor; yükseklik reklam gelene kadar yer tutar.
-        <div id={kutuKimligi} className="block min-h-[100px] w-full overflow-hidden text-center" />
-      )}
+      {/* Yandex en az 160 × 50 piksellik kutu istiyor; yükseklik reklam gelene kadar yer tutar. */}
+      <div id={kutuKimligi} className="block min-h-[100px] w-full overflow-hidden text-center" />
     </aside>
   );
 }

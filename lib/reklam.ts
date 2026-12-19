@@ -36,6 +36,21 @@ export type ReklamYeri =
   | 'blog-liste-alt';
 
 /**
+ * Menuland'in kendi reklamının (uygulama tanıtımı, components/KendiReklamimiz.tsx) çıktığı yerler: her sayfa türünde
+ * yalnızca bir yer, aynı tanıtım bir sayfada tekrarlanmasın diye (k103, 19.12.2026). Bu yerlerde reklam onayı olmayan
+ * ziyaretçi ve Yandex'in reklam bulamadığı kutu kendi reklamımızı görür; diğer yerler onaysız ziyaretçide boş kalır.
+ */
+export const KENDI_REKLAM_YERLERI: ReadonlySet<ReklamYeri> = new Set<ReklamYeri>([
+  'ana-sayfa-orta',
+  'blog-liste-orta',
+  'blog-yazi-sonu',
+  'isletme-menu-alti',
+  'kesfet',
+  'sehir-sayfasi',
+  'liste-alti',
+]);
+
+/**
  * Her yerin Yandex bloğu ve rapor numarası (statId, 1–1.000.000.000). Rapor numarası aynı bloğun hangi yerde ne
  * kazandığını Yandex panelindeki raporlarda ayırır. Numaralar değiştirilmemelidir; eski raporlar karışır.
  */
