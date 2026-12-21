@@ -57,10 +57,10 @@ export default function KvkkPage() {
             Bu bilgiler talebinizi seçtiğiniz işletmeye iletmek, işletmenin talebi değerlendirmesini sağlamak ve talebinizin durumunu size bildirmek amacıyla KVKK&apos;nın 5. maddesinin 2. fıkrasının (c) bendinde yer alan sözleşmenin kurulması ve ifası şartına dayanılarak işlenir. Aynı telefon numarası ya da e-posta adresiyle gönderilen talep sayısı, sahte ve tekrarlanan talepleri önlemek amacıyla aynı maddenin (f) bendindeki meşru menfaat şartına dayanılarak kontrol edilir. Rezervasyon talepleri için IP adresiniz kaydedilmez.
           </p>
           <p>
-            Talebiniz, rezervasyonu değerlendirecek olan işletmeye iletilir. Hesabınız olmadan talep gönderdiyseniz onay, ret ya da iptal bilgisi e-posta adresinize gönderilir; bu e-postalar yurt dışında sunucuları bulunan e-posta gönderim hizmeti sağlayıcımız aracılığıyla iletilir ve e-postalarda alerji bilgisine ya da notunuza yer verilmez. Hesabınızla gönderdiğiniz talepler hesabınızda görünür.
+            Talebiniz, rezervasyonu değerlendirecek olan işletmeye iletilir. Hesabınız olmadan talep gönderdiyseniz onay, ret ya da iptal bilgisi e-posta adresinize gönderilir; bu e-postalar yurt dışında sunucuları bulunan e-posta gönderim hizmeti sağlayıcımız aracılığıyla iletilir ve e-postalarda alerji bilgisine ya da notunuza yer verilmez. Hesabınızla gönderdiğiniz talepler hesabınızda görünür; mobil uygulamada bildirim izni verdiyseniz onay, ret ya da iptal bilgisi, yurt dışında sunucuları bulunan uygulama bildirimi hizmeti sağlayıcısı aracılığıyla bildirim olarak da gönderilir. Bildirimde yalnızca işletmenin adı, rezervasyonun tarihi, saati ve kişi sayısı, ret durumunda da işletmenin kısa notu yer alır.
           </p>
           <p>
-            Rezervasyon kaydı, işletmenin rezervasyon geçmişi ve olası uyuşmazlıkların çözümü için saklanır; saklama gereği ortadan kalktığında silinir ya da anonim hâle getirilir. Alerji ve beslenme bilgisi rezervasyon saatinden 30 gün sonra kendiliğinden silinir.
+            Rezervasyon kaydı, işletmenin rezervasyon geçmişi ve olası uyuşmazlıkların çözümü için saklanır. Kayıttaki adınız, telefon numaranız, e-posta adresiniz ve notlar rezervasyon saatinden 24 ay sonra kendiliğinden anonim hâle getirilir; tarih, saat, kişi sayısı gibi kimliğinizi belirlemeyen bilgiler istatistik için kalır. Alerji ve beslenme bilgisi rezervasyon saatinden 30 gün sonra kendiliğinden silinir.
           </p>
         </section>
 
