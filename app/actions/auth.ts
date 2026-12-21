@@ -2,7 +2,7 @@
 
 import { cookies } from 'next/headers';
 import { publicApiClient } from '@/src/api/client';
-import { createReservation, getUserReservations, cancelReservation } from '@/src/api/reservationService';
+import { getUserReservations, cancelReservation } from '@/src/api/reservationService';
 import { User } from '@/src/context/AuthContext';
 
 const BASE_URL = 'https://api.service.menuland.net';
@@ -184,30 +184,6 @@ export async function registerAction(
     return {
       success: false,
       message: error.response?.data?.message || 'Sunucuya bağlanırken bir hata oluştu.'
-    };
-  }
-}
-
-// Rezervasyon oluşturma işlemi (Sunucu tarafında güvenli token ekleme ile)
-export async function createReservationAction(data: {
-  business_id: number;
-  customer_name: string;
-  customer_phone: string;
-  reservation_time: string;
-  person_count: number;
-  customer_note?: string;
-  user_id?: number;
-}) {
-  try {
-    const res = await createReservation(data);
-    if (res.success) {
-      return { success: true, message: res.message || 'Rezervasyonunuz başarıyla alındı.' };
-    }
-    return { success: false, message: res.message || 'Rezervasyon oluşturulamadı.' };
-  } catch (error: any) {
-    return {
-      success: false,
-      message: error.message || 'Rezervasyon oluşturulurken bir hata oluştu.'
     };
   }
 }

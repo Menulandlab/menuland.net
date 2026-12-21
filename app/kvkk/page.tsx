@@ -47,15 +47,47 @@ export default function KvkkPage() {
           </p>
         </section>
 
-        <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-bold text-zinc-950 border-b border-gray-100 pb-2">3. İşlenen Kişisel Verilerin Aktarılması</h2>
+        {/* Rezervasyon bölümü ve alerji açık rıza metni: k105, c135 (21.12.2026). Rezervasyon sayfası bu iki bölüme bağlantı verir. */}
+        <section id="rezervasyon" className="flex scroll-mt-24 flex-col gap-2">
+          <h2 className="text-lg font-bold text-zinc-950 border-b border-gray-100 pb-2">3. Rezervasyon Talepleri</h2>
           <p>
-            Kişisel verileriniz, üçüncü tarafların ticari çıkarları için asla aktarılmaz. Yalnızca yasal yükümlülüklerimizin yerine getirilmesi amacıyla, yetkili kamu kurum ve kuruluşları ile yargı mercilerine talepleri doğrultusunda KVKK kanuni sınırları çerçevesinde aktarılabilecektir.
+            Web sitesinde ya da mobil uygulamada bir işletmeye rezervasyon talebi gönderdiğinizde şu bilgiler işlenir: adınız ve soyadınız, telefon numaranız, hesabınız olmadan talep gönderiyorsanız e-posta adresiniz, seçtiğiniz tarih, saat, kişi sayısı ve alan, işaretlediğiniz özel gün, fatura isteyip istemediğiniz, yazdığınız not ve işletmenin kurallarını onayladığınız zaman. Alerji ya da beslenme bilgisi yalnızca açık rızanızla işlenir (bkz. 4. bölüm).
+          </p>
+          <p>
+            Bu bilgiler talebinizi seçtiğiniz işletmeye iletmek, işletmenin talebi değerlendirmesini sağlamak ve talebinizin durumunu size bildirmek amacıyla KVKK&apos;nın 5. maddesinin 2. fıkrasının (c) bendinde yer alan sözleşmenin kurulması ve ifası şartına dayanılarak işlenir. Aynı telefon numarası ya da e-posta adresiyle gönderilen talep sayısı, sahte ve tekrarlanan talepleri önlemek amacıyla aynı maddenin (f) bendindeki meşru menfaat şartına dayanılarak kontrol edilir. Rezervasyon talepleri için IP adresiniz kaydedilmez.
+          </p>
+          <p>
+            Talebiniz, rezervasyonu değerlendirecek olan işletmeye iletilir. Hesabınız olmadan talep gönderdiyseniz onay, ret ya da iptal bilgisi e-posta adresinize gönderilir; bu e-postalar yurt dışında sunucuları bulunan e-posta gönderim hizmeti sağlayıcımız aracılığıyla iletilir ve e-postalarda alerji bilgisine ya da notunuza yer verilmez. Hesabınızla gönderdiğiniz talepler hesabınızda görünür.
+          </p>
+          <p>
+            Rezervasyon kaydı, işletmenin rezervasyon geçmişi ve olası uyuşmazlıkların çözümü için saklanır; saklama gereği ortadan kalktığında silinir ya da anonim hâle getirilir. Alerji ve beslenme bilgisi rezervasyon saatinden 30 gün sonra kendiliğinden silinir.
+          </p>
+        </section>
+
+        <section id="alerji-acik-riza" className="flex scroll-mt-24 flex-col gap-2">
+          <h2 className="text-lg font-bold text-zinc-950 border-b border-gray-100 pb-2">4. Alerji ve Beslenme Bilgisi İçin Açık Rıza Metni</h2>
+          <p>
+            Rezervasyon formunda alerjiniz ya da özel beslenme ihtiyacınız olduğunu belirtip açıklama yazarsanız bu bilgi KVKK&apos;nın 6. maddesinde sayılan sağlık verisi niteliği taşıyabilir. Bu bilgi yalnızca formdaki açık rıza kutusunu ayrıca işaretlemeniz hâlinde, KVKK&apos;nın 6. maddesinin 2. fıkrası uyarınca açık rızanıza dayanılarak işlenir.
+          </p>
+          <ul className="list-disc pl-5 space-y-1.5">
+            <li>Bilgi yalnızca rezervasyonunuzun hazırlanması amacıyla, rezervasyon yaptığınız işletmeyle paylaşılır.</li>
+            <li>Menuland&apos;de bu bilgiyi yalnızca o işletme ve Menuland&apos;in yetkili yöneticileri görebilir; bilgi e-postalara, bildirimlere ve istatistiklere girmez.</li>
+            <li>Bilgi, rezervasyon saatinden 30 gün sonra kendiliğinden silinir.</li>
+            <li>Açık rıza vermek isteğe bağlıdır. Vermezseniz rezervasyon talebinizi yine gönderebilir, alerjinizi işletmeye doğrudan bildirebilirsiniz.</li>
+            <li>Rızanızı dilediğiniz zaman geri alabilirsiniz; geri aldığınızda bilgi silinir. Bunun için destek@menuland.net adresine yazabilirsiniz.</li>
+          </ul>
+          <p>Rezervasyon formundaki açık rıza kutusunu işaretlediğinizde bu metni okuduğunuzu ve yazdığınız bilginin yukarıdaki şekilde işlenmesine açık rıza verdiğinizi beyan etmiş olursunuz.</p>
+        </section>
+
+        <section className="flex flex-col gap-2">
+          <h2 className="text-lg font-bold text-zinc-950 border-b border-gray-100 pb-2">5. İşlenen Kişisel Verilerin Aktarılması</h2>
+          <p>
+            Rezervasyon bilgileriniz 3. bölümde açıklandığı şekilde talebinizi gönderdiğiniz işletmeye iletilir. Bunun dışında kişisel verileriniz üçüncü tarafların ticari çıkarları için aktarılmaz; yalnızca yasal yükümlülüklerimizin yerine getirilmesi amacıyla, yetkili kamu kurum ve kuruluşları ile yargı mercilerine talepleri doğrultusunda KVKK kanuni sınırları çerçevesinde aktarılabilir.
           </p>
         </section>
 
         <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-bold text-zinc-950 border-b border-gray-100 pb-2">4. Veri Sahibi Olarak Haklarınız (Madde 11)</h2>
+          <h2 className="text-lg font-bold text-zinc-950 border-b border-gray-100 pb-2">6. Veri Sahibi Olarak Haklarınız (Madde 11)</h2>
           <p>
             KVKK'nın 11. maddesi kapsamında, dilediğiniz zaman veri sorumlusuna başvurarak kişisel verilerinizin;
           </p>

@@ -790,7 +790,7 @@ export default async function BusinessDetail({ params }: PageProps) {
             )}
           </div>
 
-          {rezervasyon && <ReservationSection businessId={Number(business.id)} isletmeYolu={isletmeYolu} />}
+          {rezervasyon && <ReservationSection businessId={Number(business.id)} />}
 
           {reklamUygun && <ReklamAlani yer="isletme-yan" yalnizGenisEkran />}
         </aside>
