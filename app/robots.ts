@@ -7,7 +7,10 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/profil', '/rezervasyonlarim', '/actions/', '/sifre-yenile'],
+        // _rsc: Next.js'in sayfa geçişinde çektiği veri dosyaları (?_rsc=...). Sayfanın kendisi değiller; Googlebot isteklerinin
+        // yaklaşık %58'i bunlara gidiyordu ve 1.660 sayfa taranmayı bekliyordu (Alim'in 20.12.2026 Search Console raporu).
+        // Sayfa içeriği HTML'de olduğu için bu dosyaları kapatmak sayfanın Google'daki görünümünü değiştirmez.
+        disallow: ['/profil', '/rezervasyonlarim', '/actions/', '/sifre-yenile', '/*?_rsc=', '/*&_rsc='],
       },
       // SEO araçlarının tarayıcıları (Ahrefs, Semrush, Majestic, Moz ve benzerleri) siteye ziyaretçi getirmiyor ama her
       // sayfayı tarayıp sunucu süresi harcıyor; bunlara site kapalı. Google, Bing, Yandex ve yapay zekâ arama botları

@@ -18,6 +18,9 @@ const nextConfig: NextConfig = {
         destination: '/blog/menuland-akilli-sehir-rehberi-ve-isletme-ekosistemi',
         permanent: true,
       },
+      // Kurumsal sitenin adresleri bu sitede aranıyordu ve 404 veriyordu (Search Console, 20.12.2026).
+      { source: '/indir', destination: 'https://kurumsal.menuland.net/indir', permanent: true },
+      { source: '/kullanim-sartlari', destination: '/kullanim-kosullari', permanent: true },
     ];
   },
   // Mobil cihazlarda CORS sorununu önlemek için API isteklerini proxy'le
