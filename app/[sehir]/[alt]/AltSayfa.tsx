@@ -15,6 +15,8 @@ import {
   KATEGORI_ARAMA_KALIPLARI,
   bulunmaEki,
   listeHalinde,
+  mahalleAdi,
+  KAHVALTI_AILESI,
   type SehirVerisi,
   type SehirIlcesi,
   type SehirKategorisi,
@@ -22,7 +24,15 @@ import {
 } from '@/lib/sehirSayfalari';
 import { SITE_URL, DEFAULT_OG_IMAGE, jsonLd, kisalt } from '@/lib/site';
 import { getBusinessUrl } from '@/lib/utils';
-import { GezintiIzi, IsletmeIzgarasi, EkosistemBolumu, SikSorulanlar, IsletmeAdlari } from '@/components/SehirSayfasi';
+import {
+  GezintiIzi,
+  IsletmeIzgarasi,
+  EkosistemBolumu,
+  SikSorulanlar,
+  IsletmeAdlari,
+  SemtDizini,
+  type SemtGrubu,
+} from '@/components/SehirSayfasi';
 import SadeCipler from '@/components/SadeCipler';
 import YakinimdakiListe from '@/components/yakin/YakinimdakiListe';
 import ReklamAlani from '@/components/ReklamAlani';
@@ -60,9 +70,76 @@ const sayfayiBul = cache(async (sehir: string, alt: string): Promise<Sayfa | nul
   return null;
 });
 
+/** Şube etiketi atılmış, küçük harfli ad: "Kruvasante (Armada)" → "kruvasante". */
+function markaAdi(ad: string): string {
+  return ad.replace(/\s*\((?:[^()]|\([^()]*\))*\)\s*$/, '').toLocaleLowerCase('tr');
+}
+
+/**
+ * Listedeki sırayla, her markadan bir mekân (21.12.2026). Açıklamada ve ilk soruda bir zincirin dört şubesi art arda
+ * yazılmasın: /ankara/kahvalti açıklaması "Café des Cafés, Kruvasante (Armada), Kruvasante (Kentpark)" idi.
+ */
+function farkliMarkalar<T extends { ad: string }>(isletmeler: T[], adet: number): T[] {
+  const gorulen = new Set<string>();
+  const sonuc: T[] = [];
+  for (const i of isletmeler) {
+    const marka = markaAdi(i.ad);
+    if (gorulen.has(marka)) continue;
+    gorulen.add(marka);
+    sonuc.push(i);
+    if (sonuc.length === adet) break;
+  }
+  return sonuc;
+}
+
 function adlarIleOzet(isletmeler: SehirIsletmesi[]): string {
-  const ilkUc = isletmeler.slice(0, 3).map((i) => i.ad);
-  return isletmeler.length > 3 ? `${ilkUc.join(', ')} ve diğerleri` : listeHalinde(ilkUc);
+  const ilkUc = farkliMarkalar(isletmeler, 3).map((i) => i.ad);
+  return isletmeler.length > ilkUc.length ? `${ilkUc.join(', ')} ve diğerleri` : listeHalinde(ilkUc);
+}
+
+/** "Kahvaltı" → "kahvaltı mekânları"; adı zaten "Mekanları" ile biten kategoride ("Brunch Mekanları") söz eklenmez. */
+function turMekanlari(kategoriAdi: string): string {
+  const kucuk = kategoriAdi.toLocaleLowerCase('tr');
+  return /mek[aâ]nları$/.test(kucuk) ? kucuk.replace(/mekanları$/, 'mekânları') : `${kucuk} mekânları`;
+}
+
+/**
+ * Semt dizini (c140): mekânlar ilçeye, ilçe içinde adresteki mahalleye göre gruplanır. İlçeler ve mahalleler mekân
+ * sayısına göre çoktan aza, eşitlikte ada göre sıralanır; mahallesi bulunamayan mekânlar ilçenin "Diğer" satırındadır.
+ * Mahalle adı çıkan mekân ikiden azsa dizin gösterilmez (boş). Mahallelerde yazım farkı ("Mimar Sinan", "Mimarsinan")
+ * boşluk ve büyük-küçük harf gözetmeden birleştirilir.
+ */
+function semtGruplari(isletmeler: SehirIsletmesi[], veri: SehirVerisi, sehirYolu: string): SemtGrubu[] {
+  const ilceler = new Map<number, Map<string, { ad: string | null; isletmeler: SehirIsletmesi[] }>>();
+  let mahalleli = 0;
+  for (const i of isletmeler) {
+    const ilce = i.ilceId && veri.ilceAdlari[i.ilceId] ? i.ilceId : 0;
+    const mahalle = mahalleAdi(i.adres);
+    if (mahalle) mahalleli++;
+    const anahtar = mahalle ? mahalle.toLocaleLowerCase('tr').replace(/\s+/g, '') : '';
+    const gruplar = ilceler.get(ilce) || new Map();
+    ilceler.set(ilce, gruplar);
+    const grup = gruplar.get(anahtar) || { ad: mahalle, isletmeler: [] };
+    gruplar.set(anahtar, grup);
+    grup.isletmeler.push(i);
+  }
+  if (mahalleli < 2) return [];
+  const sonuc: SemtGrubu[] = [...ilceler.entries()].map(([ilce, gruplar]) => {
+    const sayfa = ilce ? veri.ilceler.find((d) => d.id === ilce) : undefined;
+    const mahalleler = [...gruplar.values()].sort(
+      (a, b) =>
+        Number(a.ad === null) - Number(b.ad === null) ||
+        b.isletmeler.length - a.isletmeler.length ||
+        (a.ad || '').localeCompare(b.ad || '', 'tr')
+    );
+    return {
+      ad: ilce ? veri.ilceAdlari[ilce] : 'İlçesi yazılmamış',
+      yol: sayfa ? `${sehirYolu}/${sayfa.slug}` : null,
+      sayi: mahalleler.reduce((t, m) => t + m.isletmeler.length, 0),
+      mahalleler,
+    };
+  });
+  return sonuc.sort((a, b) => Number(a.ad === 'İlçesi yazılmamış') - Number(b.ad === 'İlçesi yazılmamış') || b.sayi - a.sayi || a.ad.localeCompare(b.ad, 'tr'));
 }
 
 function sayfaBasligi(s: Sayfa): string {
@@ -161,6 +238,26 @@ export async function AltSayfa({ sehir, alt, no }: { sehir: string; alt: string;
   const kalip = s.tur === 'kategori' ? KATEGORI_ARAMA_KALIPLARI[s.kategori.slug] : undefined;
   const listeBasligi = kalip ? kalibiDoldur(kalip.yerler, sehirAdi) : null;
 
+  // Kahvaltı sayfaları (c140, 21.12.2026): türler arası bağlantılar, türlerin soruları ve semt dizini. Yalnızca bu
+  // ailede; 4 hafta sonra sıra ve tıklama oranı ölçülecek (Masa c140), etkisi başka sayfalarla karışmasın.
+  const kahvaltiAilesi = s.tur === 'kategori' && (KAHVALTI_AILESI as readonly string[]).includes(s.kategori.slug);
+  const kahvaltiSayfalari = kahvaltiAilesi
+    ? KAHVALTI_AILESI.map((slug) => veri.kategoriler.find((k) => k.slug === slug)).filter(
+        (k): k is SehirKategorisi => Boolean(k)
+      )
+    : [];
+  const kahvaltiTurleri =
+    s.tur === 'kategori' && kahvaltiSayfalari.length > 1
+      ? kahvaltiSayfalari.map((k) => ({
+          ad: kategoriKisaAdi(k.ad),
+          yol: `${sehirYolu}/${k.slug}`,
+          sayi: k.sayi,
+          uzunAd: kategoriBasligi(sehirAdi, k.ad),
+          secili: k.id === s.kategori.id,
+        }))
+      : [];
+  const semtler = kahvaltiAilesi && no === 1 ? semtGruplari(isletmeler, veri, sehirYolu) : [];
+
   // Sayfanın verisinden sorular ve cevaplar (24.11.2026); verisi olmayan soru gösterilmez.
   const menulular = isletmeler.filter((i) => i.menulu);
   const rezervasyonlular = isletmeler.filter((i) => i.rezervasyon);
@@ -179,8 +276,8 @@ export async function AltSayfa({ sehir, alt, no }: { sehir: string; alt: string;
       soru: kalibiDoldur(kalip.soru, sehirAdi),
       cevap: (
         <>
-          {`Menuland'de ${sehirAdi}${bulunmaEki(sehirAdi)} “${s.kategori.ad}” kategorisinde ${isletmeler.length} mekân var. Listenin başındakiler: `}
-          <IsletmeAdlari isletmeler={isletmeler.slice(0, 5)} enCok={5} />
+          {`Menuland'de ${sehirAdi}${bulunmaEki(sehirAdi)} “${s.kategori.ad}” kategorisinde ${isletmeler.length} mekân var. Listeden bazıları: `}
+          <IsletmeAdlari isletmeler={farkliMarkalar(isletmeler, 5)} enCok={5} />
           {enCokIlceler.length > 1 ? ` En çok mekân ${listeHalinde(enCokIlceler)} ilçelerinde.` : ''}
           {' Konumunuza en yakın olanları görmek için sayfanın başındaki “Yakınımdaki” düğmesini kullanabilirsiniz.'}
         </>
@@ -239,6 +336,46 @@ export async function AltSayfa({ sehir, alt, no }: { sehir: string; alt: string;
               </span>
             ))}
             {`. ${sehirAdi} genelindeki kategori sayfaları aşağıda.`}
+          </>
+        ),
+      });
+    }
+  }
+  if (s.tur === 'kategori' && kahvaltiSayfalari.length > 1) {
+    const ana = kahvaltiSayfalari.find((k) => k.slug === 'kahvalti');
+    if (s.kategori.slug === 'kahvalti') {
+      // Kahvaltı sayfasında her tür için bir soru: "Ankara'da serpme kahvaltı nerede yapılır?"
+      for (const tur of kahvaltiSayfalari.filter((k) => k.slug !== 'kahvalti')) {
+        const turKalibi = KATEGORI_ARAMA_KALIPLARI[tur.slug];
+        if (!turKalibi) continue;
+        const turIsletmeleri = isletmeler.filter((i) => i.kategoriIdleri.includes(tur.id));
+        if (turIsletmeleri.length === 0) continue;
+        sorular.push({
+          soru: kalibiDoldur(turKalibi.soru, sehirAdi),
+          cevap: (
+            <>
+              {`Menuland'de “${tur.ad}” kategorisinde ${tur.sayi} mekân var: `}
+              <IsletmeAdlari isletmeler={farkliMarkalar(turIsletmeleri, 6)} enCok={6} />
+              {' Hepsi '}
+              <Link href={`${sehirYolu}/${tur.slug}`} className="font-semibold text-[#D63F00] hover:underline">
+                {kategoriBasligi(sehirAdi, tur.ad)}
+              </Link>
+              {' sayfasında.'}
+            </>
+          ),
+        });
+      }
+    } else if (ana) {
+      // Tür sayfasında kahvaltı sayfasına dönüş: "Ankara'da başka nerede kahvaltı yapılır?"
+      sorular.push({
+        soru: `${sehirAdi}${bulunmaEki(sehirAdi)} başka nerede kahvaltı yapılır?`,
+        cevap: (
+          <>
+            {`${sehirAdi}${bulunmaEki(sehirAdi)} Menuland'deki bütün kahvaltı mekânları (${ana.sayi}) `}
+            <Link href={`${sehirYolu}/${ana.slug}`} className="font-semibold text-[#D63F00] hover:underline">
+              {kategoriBasligi(sehirAdi, ana.ad)}
+            </Link>
+            {' sayfasında.'}
           </>
         ),
       });
@@ -314,6 +451,8 @@ export async function AltSayfa({ sehir, alt, no }: { sehir: string; alt: string;
         </p>
       </header>
 
+      {kahvaltiTurleri.length > 1 && <SadeCipler baslik="Kahvaltı türleri" cipler={kahvaltiTurleri} />}
+
       {/* Konum izniyle en yakın mekânlar (14.12.2026); kategori sayfasında yalnızca o kategori. */}
       <YakinimdakiListe
         gorunum="serit"
@@ -355,6 +494,14 @@ export async function AltSayfa({ sehir, alt, no }: { sehir: string; alt: string;
             </Link>
           )}
         </nav>
+      )}
+
+      {s.tur === 'kategori' && semtler.length > 0 && (
+        <SemtDizini
+          baslik={`${sehirAdi}${bulunmaEki(sehirAdi)} semt semt ${turMekanlari(s.kategori.ad)}`}
+          aciklama="Mahalle adları mekânların adreslerinden alındı; adresinde mahalle yazmayan mekânlar “Diğer” satırında. İlçe adına basarak o ilçedeki bütün mekânları görebilirsiniz."
+          gruplar={semtler}
+        />
       )}
 
       {no === 1 && <SikSorulanlar baslik="Kısaca" sorular={sorular} />}

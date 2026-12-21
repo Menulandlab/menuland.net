@@ -156,6 +156,56 @@ export function IsletmeAdlari({ isletmeler, enCok = 8 }: { isletmeler: Array<{ i
   );
 }
 
+/** Semt dizininde bir ilçe: ilçe adı, varsa ilçe sayfası ve mahallelere göre mekânlar. */
+export interface SemtGrubu {
+  ad: string;
+  yol: string | null;
+  sayi: number;
+  /** Mahalle adı null olan satır, adresinde mahalle yazmayan mekânlardır ("Diğer"). */
+  mahalleler: Array<{ ad: string | null; isletmeler: Array<{ id: number; ad: string; slug: string | null }> }>;
+}
+
+/**
+ * Semt semt mekân dizini (c140, 21.12.2026; Alim'in 20.12 Search Console raporu: "semt seçenekleri"). Bütün mekânlar,
+ * sayfalamadan bağımsız olarak ilçe ve mahalleye göre adlarıyla listelenir; böylece "kuzguncuk kahvaltı" gibi semt
+ * aramasıyla gelen ziyaretçi aradığını sayfanın kendisinde bulur. Mahalle adı adresten alınır (lib/sehirSayfalari.ts).
+ */
+export function SemtDizini({ baslik, aciklama, gruplar }: { baslik: string; aciklama: string; gruplar: SemtGrubu[] }) {
+  if (gruplar.length === 0) return null;
+  return (
+    <section className="flex flex-col gap-4 rounded-3xl border border-gray-100 bg-white p-6">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-lg font-bold text-zinc-900">{baslik}</h2>
+        <p className="text-sm leading-relaxed text-zinc-500">{aciklama}</p>
+      </div>
+      <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+        {gruplar.map((g) => (
+          <div key={g.ad} className="flex min-w-0 flex-col gap-1.5">
+            <h3 className="text-sm font-bold text-zinc-900">
+              {g.yol ? (
+                <Link href={g.yol} className="hover:text-[#D63F00] hover:underline">
+                  {g.ad}
+                </Link>
+              ) : (
+                g.ad
+              )}{' '}
+              <span className="font-normal tabular-nums text-zinc-400">({g.sayi})</span>
+            </h3>
+            <ul className="flex flex-col gap-1 text-sm leading-relaxed text-zinc-600">
+              {g.mahalleler.map((m) => (
+                <li key={m.ad ?? '-'}>
+                  <span className="font-semibold text-zinc-800">{m.ad ?? 'Diğer'}:</span>{' '}
+                  <IsletmeAdlari isletmeler={m.isletmeler} enCok={m.isletmeler.length} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function BaglantiCipleri({ baslik, baglantilar }: { baslik: string; baglantilar: Array<{ ad: string; yol: string; sayi?: number }> }) {
   if (baglantilar.length === 0) return null;
   return (

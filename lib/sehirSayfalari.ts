@@ -614,6 +614,61 @@ export function ayrilmaEki(ad: string): string {
   return `${bulunmaEki(ad)}n`;
 }
 
+/**
+ * Kahvaltı sayfaları ailesi (c140, 21.12.2026): kahvaltı ve onun türleri. Bu sayfalarda türler arasında bağlantı ve semt
+ * dizini gösterilir. Veride serpme kahvaltı, köy kahvaltısı ve brunch mekânlarının hepsi "Kahvaltı" kategorisinde de var
+ * (21.12.2026, sekiz büyük il sayıldı); kahvaltı sayfası bu yüzden türlerin hepsini kapsar. Sıra düğmelerdeki sıradır.
+ */
+export const KAHVALTI_AILESI = ['kahvalti', 'serpme-kahvalti', 'koy-kahvaltisi', 'brunch-mekanlari'] as const;
+
+/** Mahalle adı olamayacak sözler: yol, yapı ve yer tarifleri. \b Türkçe harflerde çalışmadığı için sınır \p{L} ile yazıldı. */
+const MAHALLE_OLAMAZ =
+  /(?<!\p{L})(?:cad(?:desi)?|cd|sok(?:ak|ağı)?|sk|bulv(?:arı)?|blv|bul|yolu|karayolu|avm|alışveriş|mrkz|merkezi|no|kat|blok|sitesi|park|parkı|mevkii|tesisleri|çarşısı|pasajı|iskelesi|plaza|otel|hotel|kampüsü|hastanesi)(?!\p{L})|\d|\//iu;
+
+/** Mahalle adından önce yazılmış yapı adının sonu: AVM, center, plaza, marina, site ya da kapı numarası. */
+const YAPI_ADI = /(?<!\p{L})(?:a\.?v\.?m\.?|center|centre|plaza|marina|sitesi|rezidans|residence|apt\.?|apartmanı|no\s*:\s*\S+)(?!\p{L})/iu;
+
+/** Tamamı büyük harfle yazılmış ad Türkçe kurala göre küçültülür: "KAVAKLIDERE" → "Kavaklıdere". */
+function adBicimi(ad: string): string {
+  const tek = ad.replace(/\s+/g, ' ').trim();
+  if (tek !== tek.toLocaleUpperCase('tr')) return tek;
+  return tek
+    .toLocaleLowerCase('tr')
+    .split(' ')
+    .map((s) => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1))
+    .join(' ');
+}
+
+/**
+ * Adresteki mahalle adı (c140, 21.12.2026), il sayfalarındaki semt dizini için.
+ * 1. "Mah.", "Mahallesi" ya da "Mh." ile yazılmış mahalle: "Barbaros Mah., Tunalı Hilmi Cd. No:83/A, Çankaya/Ankara" → "Barbaros".
+ * 2. Mahalle sözü olmadan, Google biçiminde yazılmış adresin ilk parçası: "Akyazı, Şht. Tarkan Biber Cd. No:10" → "Akyazı".
+ *    Bu yalnızca adres en az iki parçaysa ve ilk parça bir iki sözcüklük yer adıysa kabul edilir; AVM, cadde, sokak, numara
+ *    ya da "İlçe/İl" içeren parça mahalle sayılmaz ("Kentpark AVM, Dumlupınar Blv." → null).
+ * "X Köyü" köy adına indirilir, böylece aynı köyün "Mah." ile yazıldığı adresle birleşir. Bulunamazsa null.
+ */
+export function mahalleAdi(adres: string | null | undefined): string | null {
+  const metin = adres?.trim();
+  if (!metin) return null;
+  const mah = /(?:^|[,(;]\s*)([^,();]*?\S)\s+(?:mahallesi|mah\.?|mh\.?)(?=[\s,.;)]|$)/iu.exec(metin);
+  let ad: string | null = null;
+  if (mah) {
+    // "Kale Center A.V.M. Güven Mah." gibi araya yapı adı girmişse yalnızca yapı adından sonrası alınır.
+    const aday = mah[1].split(YAPI_ADI).pop()!.trim();
+    // "No:5 Atatürk Mah." gibi kapı numarası taşıyan parça güvenilmez; "75. Yıl" gibi sayılı mahalle adı kabul edilir.
+    if (/\p{L}{2}/u.test(aday) && !/\bno\s*:/iu.test(aday)) ad = aday;
+  } else {
+    const parcalar = metin.split(',').map((p) => p.trim()).filter(Boolean);
+    const ilk = parcalar[0];
+    if (parcalar.length >= 2 && ilk && ilk.split(/\s+/).length <= 3 && !MAHALLE_OLAMAZ.test(ilk) && /^\p{Lu}/u.test(ilk)) {
+      ad = ilk;
+    }
+  }
+  if (!ad) return null;
+  ad = ad.replace(/\s+köyü$/iu, '');
+  return adBicimi(ad);
+}
+
 /** "Altınordu, Fatsa ve Ünye" */
 export function listeHalinde(parcalar: string[]): string {
   if (parcalar.length <= 1) return parcalar.join('');
