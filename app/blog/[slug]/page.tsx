@@ -34,6 +34,13 @@ const ARAMA_METNI: Record<string, { baslik: string; aciklama?: string }> = {
   'ordu-yason-burnu-gezi-rehberi': {
     baslik: 'Yason Burnu Nerede? Efsanesi, Kilisesi ve Gezi Rehberi',
   },
+  // Alim'in 20.12.2026 raporu: "ramazan 2027" aramasında 5,6. sırada, tıklanma %0,2 (c139). Yazıya 21.12'de 81 ilin
+  // Diyanet 2027 vakitleri eklendi; "il il iftar saatleri" ancak bundan sonra başlığa girdi.
+  'ramazan-2027-ne-zaman-iftar-sofralari': {
+    baslik: "Ramazan 2027 ne zaman? 8 Şubat'ta başlıyor, il il iftar saatleri",
+    aciklama:
+      'Ramazan 2027, 8 Şubat Pazartesi başlıyor; Ramazan Bayramı 9-11 Mart. 81 ilde ilk sahur ve ilk iftar saatleri (Diyanet 2027) ve şehirlerin ramazan yemekleri.',
+  },
 };
 
 /** Yazının anlattığı yerlerin şehir sayfaları; yazının altında bağlantı olarak durur. */
