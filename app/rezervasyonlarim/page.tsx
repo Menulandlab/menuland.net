@@ -17,6 +17,8 @@ interface Reservation {
   person_count: number;
   customer_note?: string;
   status: 'pending' | 'approved' | 'cancelled' | 'completed' | string;
+  /** Sonu '_wa' ise işletme talebi WhatsApp'tan yanıtlıyor (k114). */
+  kanal?: string | null;
   created_at: string;
 }
 
@@ -83,12 +85,12 @@ export default function MyReservationsPage() {
     }
   };
 
-  const getStatusBadge = (status: string) => {
+  const getStatusBadge = (status: string, kanal?: string | null) => {
     switch (status) {
       case 'pending':
         return (
           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-100">
-            <Clock className="h-3 w-3" /> Onay Bekliyor
+            <Clock className="h-3 w-3" /> {kanal?.endsWith('_wa') ? "WhatsApp'tan yanıt bekleniyor" : 'Onay Bekliyor'}
           </span>
         );
       case 'approved':
@@ -192,7 +194,7 @@ export default function MyReservationsPage() {
                   {/* Title & Status */}
                   <div className="flex flex-wrap items-center gap-3">
                     <h3 className="text-base font-black text-zinc-900">{reservation.business_name || 'Menuland Mekanı'}</h3>
-                    {getStatusBadge(reservation.status)}
+                    {getStatusBadge(reservation.status, reservation.kanal)}
                   </div>
 
                   {/* Meta items */}

@@ -42,7 +42,7 @@ export interface RezervasyonGirdisi {
 }
 
 export type RezervasyonSonucu =
-  | { ok: true; girisli: boolean; epostaGidecek: boolean }
+  | { ok: true; girisli: boolean; epostaGidecek: boolean; whatsappAdresi: string | null }
   | { ok: false; mesaj: string; hatalar: string[]; kod: string | null; epostaIstendi: boolean };
 
 const GENEL_HATA = 'Talebiniz şu anda gönderilemedi. Lütfen biraz sonra yeniden deneyin.';
@@ -66,6 +66,8 @@ export async function rezervasyonGonder(g: RezervasyonGirdisi): Promise<Rezervas
     business_id: isletmeNo,
     surum: 2,
     kanal: 'web',
+    // Sihirbaz hazır WhatsApp mesajını açabiliyor; işletme WhatsApp'tan yanıtlamıyorsa API bunu yok sayar (k114).
+    whatsapp: true,
     web_sitesi: metin(g.webSitesi, 200),
     doldurma_sn: Number.isFinite(Number(g.doldurmaSn)) ? Math.floor(Number(g.doldurmaSn)) : 0,
     tarih: metin(g.tarih, 10),
@@ -108,7 +110,7 @@ export async function rezervasyonGonder(g: RezervasyonGirdisi): Promise<Rezervas
     console.warn(`[rezervasyon] API JSON yerine HTML döndürdü (HTTP ${yanit.status}).`);
     return basarisiz(GENEL_HATA);
   }
-  let veri: { success?: unknown; message?: unknown; hatalar?: unknown; error_code?: unknown } = {};
+  let veri: { success?: unknown; message?: unknown; hatalar?: unknown; error_code?: unknown; data?: { whatsapp_url?: unknown } | null } = {};
   try {
     veri = JSON.parse(ham);
   } catch {
@@ -116,7 +118,13 @@ export async function rezervasyonGonder(g: RezervasyonGirdisi): Promise<Rezervas
   }
 
   if (yanit.ok && veri.success === true) {
-    return { ok: true, girisli: jeton !== null && !govde.eposta, epostaGidecek: govde.eposta !== '' };
+    const wa = veri.data?.whatsapp_url;
+    return {
+      ok: true,
+      girisli: jeton !== null && !govde.eposta,
+      epostaGidecek: govde.eposta !== '',
+      whatsappAdresi: typeof wa === 'string' && wa.startsWith('https://wa.me/') ? wa : null,
+    };
   }
   if (yanit.status >= 400 && yanit.status < 500) {
     const hatalar = Array.isArray(veri.hatalar) ? veri.hatalar.filter((h): h is string => typeof h === 'string').slice(0, 10) : [];

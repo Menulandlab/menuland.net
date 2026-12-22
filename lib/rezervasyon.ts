@@ -15,6 +15,8 @@ export interface FormBilgisi {
   en_fazla_kisi: number;
   alanlar: { kod: string; ad: string }[];
   buyuk_grup: { telefon: string; eposta: string };
+  /** İşletme talepleri WhatsApp'tan yanıtlıyor: son adımda hazır mesaj açılır, e-posta istenmez (k114). */
+  whatsapp?: boolean;
   bilgi_kutulari: { baslik: string; metin: string }[];
   kurallar: string[];
   sorular: { alerji: boolean; ozel_gun: boolean; fatura: boolean; eposta: boolean };

@@ -60,6 +60,9 @@ export default function KvkkPage() {
             Talebiniz, rezervasyonu değerlendirecek olan işletmeye iletilir. Hesabınız olmadan talep gönderdiyseniz onay, ret ya da iptal bilgisi e-posta adresinize gönderilir; bu e-postalar yurt dışında sunucuları bulunan e-posta gönderim hizmeti sağlayıcımız aracılığıyla iletilir ve e-postalarda alerji bilgisine ya da notunuza yer verilmez. Hesabınızla gönderdiğiniz talepler hesabınızda görünür; mobil uygulamada bildirim izni verdiyseniz onay, ret ya da iptal bilgisi, yurt dışında sunucuları bulunan uygulama bildirimi hizmeti sağlayıcısı aracılığıyla bildirim olarak da gönderilir. Bildirimde yalnızca işletmenin adı, rezervasyonun tarihi, saati ve kişi sayısı, ret durumunda da işletmenin kısa notu yer alır.
           </p>
           <p>
+            Bazı işletmeler talepleri WhatsApp&apos;tan yanıtlar. Bu işletmelerde formu tamamladığınızda kendi WhatsApp uygulamanız hazır bir mesajla açılır; mesajı göndermek size bağlıdır ve mesajı Menuland değil siz gönderirsiniz. Mesajda adınız, tarih, saat, kişi sayısı, varsa seçtiğiniz alan, özel gün, fatura isteğiniz ve notunuz yer alır. İşletmeyle WhatsApp üzerinden yazışmanız Menuland tarafından görülmez ve saklanmaz; bu yazışmaya WhatsApp&apos;ın kendi koşulları uygulanır.
+          </p>
+          <p>
             Rezervasyon kaydı, işletmenin rezervasyon geçmişi ve olası uyuşmazlıkların çözümü için saklanır. Kayıttaki adınız, telefon numaranız, e-posta adresiniz ve notlar rezervasyon saatinden 24 ay sonra kendiliğinden anonim hâle getirilir; tarih, saat, kişi sayısı gibi kimliğinizi belirlemeyen bilgiler istatistik için kalır. Alerji ve beslenme bilgisi rezervasyon saatinden 30 gün sonra kendiliğinden silinir.
           </p>
         </section>

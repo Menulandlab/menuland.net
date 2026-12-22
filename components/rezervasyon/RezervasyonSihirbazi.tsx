@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, Loader2, Mail, Phone } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, Loader2, Mail, MessageCircle, Phone } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { girisAdresi } from '@/lib/guvenliYol';
 import CizgiliEtiket from '@/components/blog/CizgiliEtiket';
@@ -27,6 +27,8 @@ import {
  * Ayarlar ve müsaitlik canlı olarak API'den okunur (/api-proxy); talep sunucu eylemiyle gönderilir.
  * Hesapsız ziyaretçi de rezervasyon yapabilir (işletmeler bu sayfayı Instagram profiline koyar); o zaman e-posta istenir
  * ve onay ya da ret bilgisi e-postayla gider. Giriş yapan kullanıcının rezervasyonu hesabına yazılır.
+ * İşletme WhatsApp'tan yanıtlıyorsa (k114) e-posta istenmez; talep kaydedilince ziyaretçi hazır mesajı WhatsApp'tan
+ * işletmeye kendisi gönderir. Bağlantı gerçek bir <a> olmalı: iPhone, kod ile açılan pencereyi engelliyor.
  */
 
 type Adim = 1 | 2 | 3 | 4;
@@ -117,6 +119,7 @@ export default function RezervasyonSihirbazi({ isletmeNo, isletmeAdi, isletmeYol
   const [gonderiliyor, setGonderiliyor] = useState(false);
   const [hata, setHata] = useState<{ mesaj: string; hatalar: string[]; saateDon: boolean } | null>(null);
   const [sonuc, setSonuc] = useState<Extract<RezervasyonSonucu, { ok: true }> | null>(null);
+  const [whatsappAcildi, setWhatsappAcildi] = useState(false);
   const [geriYukleme, setGeriYukleme] = useState<{ tarih: string; saat: string; alan: string | null; kisi: number } | null>(null);
 
   // ---- form bilgisi (okumaSayaci "Yeniden dene" ile artar)
@@ -245,12 +248,14 @@ export default function RezervasyonSihirbazi({ isletmeNo, isletmeAdi, isletmeYol
 
   // ---- gönderim
   const girisliGonderim = isAuthenticated && !epostaZorunlu;
+  const whatsappla = form?.whatsapp === true;
+  const epostaGerekli = !girisliGonderim && !whatsappla;
   const eksikler = (): string[] => {
     const h: string[] = [];
     if (!ad.trim()) h.push('Adınızı yazın');
     if (!soyad.trim()) h.push('Soyadınızı yazın');
     if (telefon.replace(/\D/g, '').length < 7) h.push('Telefon numaranızı yazın');
-    if (!girisliGonderim) {
+    if (epostaGerekli) {
       if (!eposta.trim()) h.push('Onay bilgisini gönderebilmemiz için e-posta adresinizi yazın');
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(eposta.trim())) h.push('Geçerli bir e-posta adresi yazın');
     }
@@ -283,7 +288,7 @@ export default function RezervasyonSihirbazi({ isletmeNo, isletmeAdi, isletmeYol
         soyad,
         telefonUlke: ulke,
         telefon,
-        eposta: girisliGonderim ? '' : eposta,
+        eposta: epostaGerekli ? eposta : '',
         alerjiVar: alerjiVar === true,
         alerjiNotu,
         alerjiRizasi,
@@ -299,7 +304,11 @@ export default function RezervasyonSihirbazi({ isletmeNo, isletmeAdi, isletmeYol
         yukariKaydir();
         return;
       }
-      if (s.epostaIstendi && girisliGonderim) setEpostaZorunlu(true);
+      if (s.epostaIstendi && !epostaGerekli) {
+        setEpostaZorunlu(true);
+        // İşletme bu arada WhatsApp'tan yanıtlamayı kapattıysa e-posta alanı açılır.
+        if (whatsappla) setForm({ ...form, whatsapp: false });
+      }
       const saateDon = s.kod === 'DOLU' || s.kod === 'SAAT_KAPALI';
       setHata({ mesaj: s.hatalar.length ? 'Talebiniz gönderilemedi.' : s.mesaj, hatalar: s.hatalar, saateDon });
     } catch {
@@ -365,18 +374,34 @@ export default function RezervasyonSihirbazi({ isletmeNo, isletmeAdi, isletmeYol
   }
 
   if (sonuc) {
+    const wa = sonuc.whatsappAdresi;
+    const telefonu = form.buyuk_grup.telefon || yedekTelefon || '';
     return (
       <div ref={ust} className="flex scroll-mt-24 flex-col gap-5 border-t-2 border-[#1C1917] pt-6" role="status">
-        <CheckCircle2 className="h-10 w-10 text-emerald-600" aria-hidden="true" />
+        {wa && !whatsappAcildi ? (
+          <MessageCircle className="h-10 w-10 text-[#D63F00]" aria-hidden="true" />
+        ) : (
+          <CheckCircle2 className="h-10 w-10 text-emerald-600" aria-hidden="true" />
+        )}
         <div className="flex flex-col gap-2">
-          <h2 className="text-2xl font-black tracking-tight text-[#1C1917]">Talebiniz işletmeye iletildi</h2>
-          <p className="text-base leading-relaxed text-zinc-700">
-            {isletmeAdi} talebinizi onayladığında size haber vereceğiz.{' '}
-            {sonuc.epostaGidecek
-              ? `Onay ya da ret bilgisini ${eposta.trim()} adresine e-postayla göndereceğiz.`
-              : 'Durumunu Menuland uygulamasından ve Rezervasyonlarım sayfasından takip edebilirsiniz.'}
-          </p>
-          {sonuc.girisli && (
+          <h2 className="text-2xl font-black tracking-tight text-[#1C1917]">
+            {!wa ? 'Talebiniz işletmeye iletildi' : whatsappAcildi ? 'WhatsApp açıldı' : 'Son adım: Mesajınızı WhatsApp’tan gönderin'}
+          </h2>
+          {wa ? (
+            <p className="text-base leading-relaxed text-zinc-700">
+              {whatsappAcildi
+                ? `Hazır mesajı gönderdiyseniz işiniz bitti. ${isletmeAdi} size WhatsApp'tan yanıt verecek; rezervasyonunuz işletme onaylayınca kesinleşir.`
+                : `Mesajınız hazır. Aşağıdaki düğme ${isletmeAdi} ile WhatsApp sohbetini açar; mesajı gönderdiğinizde talebiniz işletmeye ulaşır.`}
+            </p>
+          ) : (
+            <p className="text-base leading-relaxed text-zinc-700">
+              {isletmeAdi} talebinizi onayladığında size haber vereceğiz.{' '}
+              {sonuc.epostaGidecek
+                ? `Onay ya da ret bilgisini ${eposta.trim()} adresine e-postayla göndereceğiz.`
+                : 'Durumunu Menuland uygulamasından ve Rezervasyonlarım sayfasından takip edebilirsiniz.'}
+            </p>
+          )}
+          {!wa && sonuc.girisli && (
             <p className="text-sm font-semibold text-emerald-800">Rezervasyonunuz onaylanınca 50 PuanLand puanı kazanacaksınız.</p>
           )}
         </div>
@@ -401,7 +426,12 @@ export default function RezervasyonSihirbazi({ isletmeNo, isletmeAdi, isletmeYol
           )}
         </dl>
         <div className="flex flex-wrap gap-3">
-          <Link href={isletmeYolu} className={anaDugme}>
+          {wa && (
+            <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => setWhatsappAcildi(true)} className={whatsappAcildi ? ikinciDugme : anaDugme}>
+              <MessageCircle className="h-4 w-4" aria-hidden="true" /> {whatsappAcildi ? 'WhatsApp’ı yeniden aç' : 'WhatsApp’ta aç ve gönder'}
+            </a>
+          )}
+          <Link href={isletmeYolu} className={wa && !whatsappAcildi ? ikinciDugme : anaDugme}>
             İşletme sayfasına dön
           </Link>
           {sonuc.girisli && (
@@ -410,6 +440,20 @@ export default function RezervasyonSihirbazi({ isletmeNo, isletmeAdi, isletmeYol
             </Link>
           )}
         </div>
+        {wa && (
+          <p className="text-sm leading-relaxed text-zinc-500">
+            {telefonu ? (
+              <>
+                WhatsApp kullanmıyorsanız işletmeyi arayabilirsiniz:{' '}
+                <a href={telBaglanti(telefonu)} className="font-semibold text-[#AD3300] underline underline-offset-2">
+                  {telefonu}
+                </a>
+                .{' '}
+              </>
+            ) : null}
+            Alerjiniz ya da özel beslenme ihtiyacınız varsa işletmeye sohbette ayrıca yazın.
+          </p>
+        )}
       </div>
     );
   }
@@ -647,8 +691,10 @@ export default function RezervasyonSihirbazi({ isletmeNo, isletmeAdi, isletmeYol
               <button type="button" onClick={giriseGit} className="font-bold text-[#AD3300] underline underline-offset-2">
                 giriş yapın
               </button>
-              : bilgileriniz dolu gelir ve onaylanan rezervasyondan 50 PuanLand puanı kazanırsınız. Hesap açmadan da devam
-              edebilirsiniz.
+              : {whatsappla
+                ? 'bilgileriniz dolu gelir ve talebiniz hesabınızda görünür.'
+                : 'bilgileriniz dolu gelir ve onaylanan rezervasyondan 50 PuanLand puanı kazanırsınız.'}{' '}
+              Hesap açmadan da devam edebilirsiniz.
             </p>
           )}
 
@@ -703,7 +749,7 @@ export default function RezervasyonSihirbazi({ isletmeNo, isletmeAdi, isletmeYol
                 />
               </div>
             </div>
-            {!girisliGonderim && (
+            {epostaGerekli && (
               <div className="sm:col-span-2">
                 <label htmlFor="rz-eposta" className={etiket}>
                   E-posta <span className="text-[#FF4D00]">*</span>
@@ -859,9 +905,13 @@ export default function RezervasyonSihirbazi({ isletmeNo, isletmeAdi, isletmeYol
           <div>
             <button type="submit" disabled={gonderiliyor} className={`${anaDugme} w-full sm:w-auto`}>
               {gonderiliyor ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
-              Rezervasyonumu Tamamla
+              {whatsappla ? 'WhatsApp mesajımı hazırla' : 'Rezervasyonumu Tamamla'}
             </button>
-            <p className="mt-2 text-xs text-zinc-500">Talebiniz işletmenin onayına gönderilir; onaylanana kadar kesinleşmiş sayılmaz.</p>
+            <p className="mt-2 text-xs text-zinc-500">
+              {whatsappla
+                ? `${form.isletme.ad} rezervasyonları WhatsApp'tan yanıtlıyor. Sonraki ekranda WhatsApp'ı açıp hazır mesajı gönderirsiniz. İşletme onaylayana kadar rezervasyonunuz kesinleşmiş sayılmaz.`
+                : 'Talebiniz işletmenin onayına gönderilir; onaylanana kadar kesinleşmiş sayılmaz.'}
+            </p>
           </div>
         </form>
       )}
