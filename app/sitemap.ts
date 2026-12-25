@@ -70,6 +70,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ['/docs', 'weekly', 0.9],
     ['/hakkimizda', 'monthly', 0.5],
     ['/iletisim', 'monthly', 0.5],
+    ['/menulandda-reklam', 'monthly', 0.5],
     ['/gizlilik-politikasi', 'monthly', 0.5],
     ['/kullanim-kosullari', 'monthly', 0.5],
     ['/kvkk', 'monthly', 0.5],

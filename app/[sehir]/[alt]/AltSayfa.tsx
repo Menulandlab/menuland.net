@@ -36,6 +36,7 @@ import {
 import SadeCipler from '@/components/SadeCipler';
 import YakinimdakiListe from '@/components/yakin/YakinimdakiListe';
 import ReklamAlani from '@/components/ReklamAlani';
+import ReklamVerSeridi from '@/components/ReklamVerSeridi';
 
 /** Liste içi reklam bu kadar mekândan sonra girer (12: iki ve üç sütunlu ızgarada satır tam kalır). */
 const LISTE_ARASI = 12;
@@ -428,6 +429,11 @@ export async function AltSayfa({ sehir, alt, no }: { sehir: string; alt: string;
     .filter((k) => !(s.tur === 'kategori' && k.id === s.kategori.id))
     .map((k) => ({ ad: kategoriKisaAdi(k.ad), yol: `${sehirYolu}/${k.slug}`, sayi: k.sayi, uzunAd: kategoriBasligi(sehirAdi, k.ad) }));
 
+  // Listenin içindeki satılık reklam yeri (k118): satılmadıysa işletmelere bu yeri tanıtan tek satır görünür.
+  const listeReklami = gosterilen.length >= 6 && (
+    <ReklamAlani yer="liste-ust" il={veri.sehir.id} yedek={<ReklamVerSeridi sehirAdi={sehirAdi} il={veri.sehir.id} />} />
+  );
+
   return (
     <div className="flex flex-col gap-10 py-4">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(sayfaJsonLd) }} />
@@ -470,15 +476,15 @@ export async function AltSayfa({ sehir, alt, no }: { sehir: string; alt: string;
       {/* Uzun listede ilk 12 mekândan sonra bir reklam, listenin sonunda bir reklam (Yandex, 26.11.2026). */}
       {gosterilen.length > LISTE_ARASI + 3 ? (
         <>
-          <IsletmeIzgarasi isletmeler={gosterilen.slice(0, LISTE_ARASI)} ilceAdlari={veri.ilceAdlari} kategoriAdlari={kategoriAdlari} oncelikliAdet={1} />
-          <ReklamAlani yer="liste-orta" />
+          <IsletmeIzgarasi isletmeler={gosterilen.slice(0, LISTE_ARASI)} ilceAdlari={veri.ilceAdlari} kategoriAdlari={kategoriAdlari} oncelikliAdet={1} araya={listeReklami} />
+          <ReklamAlani yer="liste-orta" il={veri.sehir.id} />
           <IsletmeIzgarasi isletmeler={gosterilen.slice(LISTE_ARASI)} ilceAdlari={veri.ilceAdlari} kategoriAdlari={kategoriAdlari} />
         </>
       ) : (
-        <IsletmeIzgarasi isletmeler={gosterilen} ilceAdlari={veri.ilceAdlari} kategoriAdlari={kategoriAdlari} oncelikliAdet={1} />
+        <IsletmeIzgarasi isletmeler={gosterilen} ilceAdlari={veri.ilceAdlari} kategoriAdlari={kategoriAdlari} oncelikliAdet={1} araya={listeReklami} />
       )}
 
-      <ReklamAlani yer="liste-alti" />
+      <ReklamAlani yer="liste-alti" il={veri.sehir.id} />
 
       {toplamSayfa > 1 && (
         <nav aria-label="Sayfalar" className="flex items-center justify-center gap-4 text-sm">

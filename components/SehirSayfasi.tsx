@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { MapPin, Utensils, CalendarCheck, ShoppingBag, ChevronRight, Smartphone, Store, Clock, Landmark } from 'lucide-react';
 import { getBusinessUrl } from '@/lib/utils';
 import { APP_STORE_URL, GOOGLE_PLAY_URL, KURUMSAL_URL, whatsappBaglantisi } from '@/lib/site';
@@ -41,19 +41,23 @@ export function IsletmeIzgarasi({
   ilceAdlari,
   kategoriAdlari,
   oncelikliAdet = 0,
+  araya,
 }: {
   isletmeler: SehirIsletmesi[];
   ilceAdlari: Record<number, string>;
   kategoriAdlari: Record<number, string>;
   oncelikliAdet?: number;
+  /** Üçüncü işletmeden sonra, satır boyunca uzanan içerik (reklam). "dense" akış, iki sütunda boş kalan yeri doldurur. */
+  araya?: ReactNode;
 }) {
   return (
-    <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    <ul className="grid grid-flow-row-dense grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
       {isletmeler.map((i, sira) => {
         const ilce = i.ilceId ? ilceAdlari[i.ilceId] : '';
         const kategoriler = i.kategoriIdleri.map((k) => kategoriAdlari[k]).filter(Boolean).slice(0, 3);
         return (
-          <li key={i.id}>
+          <Fragment key={i.id}>
+          <li>
             <Link
               href={getBusinessUrl({ id: i.id, slug: i.slug, name: i.ad })}
               className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white transition-shadow hover:shadow-lg"
@@ -108,6 +112,8 @@ export function IsletmeIzgarasi({
               </div>
             </Link>
           </li>
+          {araya && sira === 2 && <li className="col-span-full">{araya}</li>}
+          </Fragment>
         );
       })}
     </ul>

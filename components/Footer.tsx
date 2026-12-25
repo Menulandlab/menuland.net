@@ -20,6 +20,7 @@ const KURUMSAL: Array<{ ad: string; yol: string }> = [
   { ad: 'Hakkımızda', yol: '/hakkimizda' },
   { ad: 'İletişim', yol: '/iletisim' },
   { ad: 'İşletmeler İçin', yol: KURUMSAL_URL },
+  { ad: 'Reklam Verin', yol: '/menulandda-reklam' },
   { ad: 'Kullanım Kılavuzu', yol: '/docs' },
 ];
 

@@ -173,7 +173,7 @@ export default async function SehirSayfasi({ params }: PageProps) {
       )}
 
       {/* Yandex reklamı (26.11.2026); "yakında" il sayfası bu bölüme gelmez, orada reklam yoktur. */}
-      <ReklamAlani yer="sehir-sayfasi" />
+      <ReklamAlani yer="sehir-sayfasi" il={veri.sehir.id} />
 
       {gezilecekYerVar && (
         <Link

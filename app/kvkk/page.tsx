@@ -82,15 +82,28 @@ export default function KvkkPage() {
           <p>Rezervasyon formundaki açık rıza kutusunu işaretlediğinizde bu metni okuduğunuzu ve yazdığınız bilginin yukarıdaki şekilde işlenmesine açık rıza verdiğinizi beyan etmiş olursunuz.</p>
         </section>
 
+        <section id="reklam-talebi" className="flex scroll-mt-24 flex-col gap-2">
+          <h2 className="text-lg font-bold text-zinc-950 border-b border-gray-100 pb-2">5. Reklam Talebi, Reklam Hesabı ve Reklam Ölçümü</h2>
+          <p>
+            &quot;Reklam verin&quot; sayfasındaki formda yazdığınız firma adı, ad soyad, telefon numarası, e-posta adresi ve not, talebinizi yanıtlamak ve reklam sözleşmesini kurmak için işlenir; başka bir amaçla kullanılmaz. Reklam yayınlanmazsa iletişim bilgileriniz talebinizden 12 ay sonra silinir. Reklam yayınlanırsa ödeme ve fatura kayıtları yasal süre boyunca saklanır.
+          </p>
+          <p>
+            Firmanız için reklam hesabı açarsanız e-posta adresiniz giriş için; firma adı, yetkilinin adı soyadı ve cep telefonu reklamı yönetmek için; fatura unvanı, vergi ya da TC kimlik numarası, vergi dairesi ve adres ödeme ve fatura için işlenir. Ödeme sırasında bu bilgiler ödeme kuruluşu iyzico&apos;ya aktarılır; kart bilgileriniz bize ulaşmaz. Giriş kodu e-postaları yurt dışında sunucuları bulunan bir e-posta hizmetiyle gönderilir. Hiç reklam yayınlamamış bir hesap, 12 ay kullanılmazsa silinir.
+          </p>
+          <p>
+            Sitede sattığımız reklamların kaç kez görüldüğünü ve tıklandığını yalnızca gün başına sayı olarak tutarız. Bu ölçümde çerez kullanılmaz; IP adresiniz, cihazınız ya da kim olduğunuz kaydedilmez.
+          </p>
+        </section>
+
         <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-bold text-zinc-950 border-b border-gray-100 pb-2">5. İşlenen Kişisel Verilerin Aktarılması</h2>
+          <h2 className="text-lg font-bold text-zinc-950 border-b border-gray-100 pb-2">6. İşlenen Kişisel Verilerin Aktarılması</h2>
           <p>
             Rezervasyon bilgileriniz 3. bölümde açıklandığı şekilde talebinizi gönderdiğiniz işletmeye iletilir. Bunun dışında kişisel verileriniz üçüncü tarafların ticari çıkarları için aktarılmaz; yalnızca yasal yükümlülüklerimizin yerine getirilmesi amacıyla, yetkili kamu kurum ve kuruluşları ile yargı mercilerine talepleri doğrultusunda KVKK kanuni sınırları çerçevesinde aktarılabilir.
           </p>
         </section>
 
         <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-bold text-zinc-950 border-b border-gray-100 pb-2">6. Veri Sahibi Olarak Haklarınız (Madde 11)</h2>
+          <h2 className="text-lg font-bold text-zinc-950 border-b border-gray-100 pb-2">7. Veri Sahibi Olarak Haklarınız (Madde 11)</h2>
           <p>
             KVKK'nın 11. maddesi kapsamında, dilediğiniz zaman veri sorumlusuna başvurarak kişisel verilerinizin;
           </p>

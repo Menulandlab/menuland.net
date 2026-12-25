@@ -29,6 +29,7 @@ export type ReklamYeri =
   | 'isletme-menu-alti'
   | 'kesfet'
   | 'sehir-sayfasi'
+  | 'liste-ust'
   | 'liste-orta'
   | 'liste-alti'
   | 'blog-liste-orta'
@@ -70,6 +71,8 @@ export const REKLAM_YERLERI: Record<ReklamYeri, { blok: string; raporNo: number 
   'blog-liste-orta': { blok: VARSAYILAN_BLOK, raporNo: 12 },
   'blog-liste-yan': { blok: VARSAYILAN_BLOK, raporNo: 13 },
   'blog-liste-alt': { blok: VARSAYILAN_BLOK, raporNo: 14 },
+  // Listenin içinde, üçüncü işletmeden sonra (25.12.2026, k118). Yalnızca sattığımız reklam ve "Reklam verin" çağrısı çıkar.
+  'liste-ust': { blok: VARSAYILAN_BLOK, raporNo: 15 },
 };
 
 /** Yandex'in onError ile verdiği bilgi (Yandex belgesi: type "error" ya da "warning", code, text). */

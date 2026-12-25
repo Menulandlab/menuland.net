@@ -684,7 +684,7 @@ export default async function BusinessDetail({ params }: PageProps) {
             </section>
           )}
 
-          {reklamUygun && <ReklamAlani yer="isletme-menu-alti" />}
+          {reklamUygun && <ReklamAlani yer="isletme-menu-alti" il={Number(business.city_id) || 0} />}
         </div>
 
         {/* Bilgiler: geniş ekranda sağ sütun, telefonda menünün altında */}
@@ -792,7 +792,7 @@ export default async function BusinessDetail({ params }: PageProps) {
 
           {rezervasyon && <ReservationSection businessId={Number(business.id)} />}
 
-          {reklamUygun && <ReklamAlani yer="isletme-yan" yalnizGenisEkran />}
+          {reklamUygun && <ReklamAlani yer="isletme-yan" il={Number(business.city_id) || 0} yalnizGenisEkran />}
         </aside>
 
         {/* Hakkında ve yorumlar */}
