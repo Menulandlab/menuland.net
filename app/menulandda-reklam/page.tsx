@@ -29,6 +29,7 @@ const ADIMLAR: Array<[string, string]> = [
 
 const SORULAR: Array<[string, string]> = [
   ['İptal edersem ne olur?', 'Reklam başlamadıysa ödediğinizin tamamı iade edilir. Başladıysa geçen her gün günlük fiyattan sayılır, kalan tutar iade edilir.'],
+  ['Şirketim stopaj kesiyor, ne ödeyeceğim?', 'Şirketler ve gerçek usulde vergilendirilen işletmeler, internet reklamında KDV hariç tutarın %15\'ini stopaj olarak vergi dairesine yatırır. Ödeme adımında durumunuzu seçersiniz; karttan stopaj düşülmüş tutar çekilir ve toplam maliyetiniz değişmez.'],
   ['Kendiliğinden yenilenir mi?', 'Hayır. Kartınızdan otomatik çekim yapılmaz. Süre bitmeden e-posta göndeririz; isterseniz yenilersiniz ve reklamınız ara vermeden sürer.'],
   ['Aynı yerde kaç reklam olur?', 'Bir ilde ya da Türkiye genelinde aynı anda en çok üç reklam yayınlanır ve sırayla gösterilir. Yer doluysa ilk boş günü söyleriz.'],
   ['Görülme nasıl sayılır?', 'Reklamın en az yarısı ekranda bir saniye kaldığında bir görülme sayılır. Arama motoru robotları sayılmaz.'],
